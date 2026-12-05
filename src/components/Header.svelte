@@ -5,7 +5,8 @@
 
   const cur = $derived(streaks(app.data, app.today).cur);
   const lit = $derived(streakLit(app.data, app.today));
-  const tip = $derived(lit ? `Current streak: ${cur} ${cur === 1 ? 'day' : 'days'}` : cur > 0 ? `Streak of ${cur} ${cur === 1 ? 'day' : 'days'} is at risk: finish today's tasks to keep it` : 'No active streak');
+  const risk = $derived(!lit && cur > 0);
+  const tip = $derived(lit ? `Current streak: ${cur} ${cur === 1 ? 'day' : 'days'}` : risk ? `Streak of ${cur} ${cur === 1 ? 'day' : 'days'} is at risk: finish today's tasks to keep it` : 'No active streak');
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 </script>
 
@@ -13,11 +14,10 @@
   <div class="logo" aria-hidden="true"><Icon name="calendar" size={22} stroke={2.1} /></div>
   <div class="brand">
     <b>Gigachad<span> Agenda</span></b>
-    <small>Local-first routine calendar</small>
   </div>
   <div class="right">
     <div class="streak" class:off={!lit} role="img" aria-label={tip} title={tip}>
-      <Icon name="flame" size={20} /><b class="mono">{cur}</b>
+      <Icon name="flame" size={20} /><b class="mono">{cur}</b>{#if risk}<span class="atrisk">at risk</span>{/if}
     </div>
     <button class="btn pbtn" type="button" aria-label="Open command palette" onclick={() => (app.palette = true)}>
       <Icon name="search" size={16} />
@@ -30,8 +30,7 @@
   .top {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
     display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0;
-    background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent), color-mix(in srgb, var(--bg) 55%, transparent));
-    backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
   .logo {
@@ -40,14 +39,12 @@
   }
   .brand b { display: block; font: 700 21px/1.05 var(--font-display); letter-spacing: -.02em; }
   .brand b span { font: 300 12px var(--font-body); letter-spacing: .24em; text-transform: uppercase; color: var(--tx2); margin-left: 2px; }
-  .brand small { font-size: 12px; color: var(--tx2); }
   .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
-  .streak { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 40px; padding: 0 var(--sp-3); border-radius: var(--r-sm); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .streak { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--accent); }
   .streak b { font-weight: 600; font-size: 15px; }
-  .streak :global(svg) { fill: color-mix(in srgb, currentColor 30%, transparent); transform-origin: 50% 90%; animation: flicker 2.8s ease-in-out infinite; }
-  .streak.off { border-color: var(--line); background: var(--surface); color: var(--tx2); }
-  .streak.off :global(svg) { animation: none; }
-  @keyframes flicker { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.07, 1.1) rotate(-3deg); } 60% { transform: scale(.97, 1.03) rotate(2deg); } }
+  .streak :global(svg) { fill: color-mix(in srgb, currentColor 30%, transparent); }
+  .streak.off { color: var(--tx2); }
+  .atrisk { font: 500 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: 99px; padding: 1px 6px; }
   .pbtn { display: inline-flex; align-items: center; gap: var(--sp-2); }
-  @media (max-width: 700px) { .brand small, .pbtn kbd { display: none; } .pbtn { width: 44px; padding: 0; justify-content: center; } .right { gap: var(--sp-2); } .streak { min-height: 44px; } }
+  @media (max-width: 700px) { .pbtn kbd { display: none; } .pbtn { width: 44px; padding: 0; justify-content: center; } .right { gap: var(--sp-2); } }
 </style>

@@ -2,7 +2,7 @@ import {
   KEY, PREFS_KEY, NUDGE_KEY, SHARE_CACHE, SHARE_PATH, THEMES, TM, BG_MAX, BACKUP_MAX,
   blank, clean, isObj, cid, slot, key, addD, weekStart, monthStart, startOfToday, dayLabel,
   moveTask, copyDay, removeTask, delRoutine, restoreRoutine, applyEdit, applyStarter, moveStep,
-  stateOf, nextTaskState, restRange, undoRest, tidyDay, REST_MAX_DAYS,
+  stateOf, nextTaskState, restRange, undoRest, tidyDay, REST_MAX_DAYS, dayStat, parse,
   hasMeaningfulData, nudgeClean, nudgeDue, buildBackup, parseBackup, bgFileOK, own,
 } from './logic.js';
 import { bgAvailable, bgLoad, bgSave, bgDelete, bgDecodes } from './backgrounds.js';
@@ -119,7 +119,11 @@ function load() {
   }
   app.data = cleaned;
 }
-function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(app.prefs)); } catch { /* ignore */ } }
+let prefsWarned = false;
+function savePrefs() {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(app.prefs)); }
+  catch { if (!prefsWarned) { prefsWarned = true; toast('Could not save display preferences — they may revert on reload.', 'error'); } }
+}
 function loadPrefs() {
   try {
     const o = JSON.parse(localStorage.getItem(PREFS_KEY));
@@ -135,15 +139,19 @@ export function setDim(v) { app.prefs.dim = v; savePrefs(); }
 
 /* ---------- navigation ---------- */
 export const todayKey = () => key(app.today);
-export function setTab(n) { app.tab = n; app.monthPop = false; }
+export function setTab(n) {
+  app.tab = n; app.monthPop = false;
+  if (n === 'backup') app.backupMsg = '';
+  window.scrollTo(0, 0);
+}
 export function shiftMonth(n) { app.month = new Date(app.month.getFullYear(), app.month.getMonth() + n, 1); }
 export function shiftWeek(n) { app.week = addD(app.week, 7 * n); }
 export function thisMonth() { app.month = monthStart(app.today); }
 export function thisWeek() { app.week = weekStart(app.today); }
 export function openDay(k) { app.day = k; }
 export function closeDay() { app.day = null; }
-export function goView(n) { app.day = null; app.monthPop = false; app.tab = n; }
-export function goMonth(y, m) { app.day = null; app.month = new Date(y, m, 1); app.tab = 'calendar'; app.monthPop = false; }
+export function goView(n) { app.day = null; app.monthPop = false; app.tab = n; window.scrollTo(0, 0); }
+export function goMonth(y, m) { app.day = null; app.month = new Date(y, m, 1); app.tab = 'calendar'; app.monthPop = false; window.scrollTo(0, 0); }
 export function goDay(y, m, d) { goMonth(y, m); app.day = key(new Date(y, m, d)); }
 export function goToday() { const t = app.today; goDay(t.getFullYear(), t.getMonth(), t.getDate()); }
 export function stepNav(d) {
@@ -164,11 +172,14 @@ let closeFocusHook = () => { app.focusOpen = false; };
 export function onCloseFocus(fn) { closeFocusHook = fn; }
 
 /* ---------- tasks ---------- */
-/** Tap cycle for a task: open -> done -> excused -> open. */
+/** Select cycle for a task: open -> done -> excused -> open. */
 export function cycleTask(k, id) {
   const was = nextTaskState(app.data, k, id);
   persist();
-  if (was === 'done') toast('Excused. It does not count as missed and keeps your streak.', 'info');
+  if (was === 'done') { toast('Excused. It does not count as missed and keeps your streak.', 'info'); return; }
+  // The payoff moment: name it when the last open task of the day is checked off.
+  const st = dayStat(app.data, parse(k));
+  if (was === 'open' && st.active > 0 && st.n === st.active) toast('Day complete — streak kept.', 'success');
 }
 export function markDone(k, id) {
   if (app.data.excused[k]) delete app.data.excused[k][id];
@@ -241,7 +252,9 @@ export function copyTasks(a, b) {
 /** Returns an error string, or '' on success. `editingId` null = create. */
 export function submitRoutine(editingId, f) {
   const name = f.name.trim().slice(0, 120);
-  if (!name || !TM.test(f.time) || !f.days.length) return 'Enter a name, a time and at least one day.';
+  if (!name) return 'Enter a routine name.';
+  if (!TM.test(f.time)) return 'Enter a valid time (for example 09:00).';
+  if (!f.days.length) return 'Choose at least one day.';
   if (editingId) {
     const r = app.data.routines.find((x) => x.id === editingId);
     if (!r || !applyEdit(r, f)) return 'That routine no longer exists.';
@@ -271,7 +284,7 @@ export function toggleArchive(r) {
 export function excuseRange(from, to) {
   const added = restRange(app.data, from, to);
   if (added === null) { toast(`Choose a valid range of up to ${REST_MAX_DAYS} days.`, 'error'); return 0; }
-  if (!added.length) { toast('No open routine sessions in that range.', 'info'); return 0; }
+  if (!added.length) { toast('No open tasks to excuse in that range.', 'info'); return 0; }
   persist();
   const n = added.length;
   toast(`${n} session${n === 1 ? '' : 's'} excused. Streaks are kept.`, 'success', () => { undoRest(app.data, added); persist(); restored(); });
@@ -287,12 +300,12 @@ export function stepRoutine(id, dir) {
 export async function loadStarter() {
   const empty = app.data.routines.length === 0;
   if (!empty) {
-    const ok = await ask({ title: 'Replace routines?', body: 'All routines will be replaced with the default schedule. Custom tasks and completion history are kept.', ok: 'Replace' });
+    const ok = await ask({ title: 'Restore the starter schedule?', body: 'All routines will be replaced with the starter schedule. Custom tasks and completion history are kept.', ok: 'Restore' });
     if (!ok) return;
   }
   applyStarter(app.data);
   persist();
-  toast(empty ? 'Starter schedule added.' : 'Default schedule restored.', 'success');
+  toast(empty ? 'Starter schedule loaded.' : 'Starter schedule restored.', 'success');
 }
 
 /* ---------- backup ---------- */

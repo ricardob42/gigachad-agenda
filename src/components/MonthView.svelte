@@ -5,6 +5,7 @@
   import { MON, MS, DW, key, addD, dayStat, dayRatio, daySummary, clampYear, hasMeaningfulData } from '../lib/logic.js';
 
   const DOW = DW.map((d) => d.slice(0, 3));
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const y = $derived(app.month.getFullYear());
   const m = $derived(app.month.getMonth());
   const notCurrent = $derived(y !== app.today.getFullYear() || m !== app.today.getMonth());
@@ -27,6 +28,7 @@
     const t = cells.findIndex((c) => c.isT && c.inM);
     return t >= 0 ? t : cells.findIndex((c) => c.inM);
   });
+  const rows = $derived.by(() => Array.from({ length: Math.ceil(cells.length / 7) }, (_, r) => cells.slice(r * 7, r * 7 + 7)));
   let focusIdx = $state(null);
   const tabIdx = $derived(focusIdx ?? defIdx);
   $effect(() => { app.month; focusIdx = null; });
@@ -39,7 +41,8 @@
     if (n < 0) return;
     e.preventDefault();
     const g = e.currentTarget;
-    if (n >= 0 && n < 42) { focusIdx = n; tick().then(() => g.querySelectorAll('.cell')[n]?.focus()); }
+    // Stay inside the real grid: 5-row months have 35 cells, not 42.
+    if (n < cells.length) { focusIdx = n; tick().then(() => g.querySelectorAll('.cell')[n]?.focus()); }
   }
 
   /* month picker */
@@ -60,7 +63,7 @@
 
 <svelte:window onmousedown={outside} />
 
-<section class="view" id="view-calendar" role="tabpanel" aria-labelledby="t-calendar">
+<div class="view" id="view-calendar" role="tabpanel" aria-labelledby="t-calendar">
   <div class="bar">
     <div class="wrap" bind:this={wrap}>
       <h1 aria-live="polite">
@@ -105,33 +108,39 @@
     <div class="dow" aria-hidden="true">{#each DOW as n}<span>{n}</span>{/each}</div>
 
     {#key app.month.getTime()}
-      <div class="grid enter" role="grid" aria-label="Month calendar" onkeydown={gridKey}>
-        {#each cells as c, i (c.k)}
-          <button
-            type="button" class="cell" class:out={!c.inM} class:today={c.isT} class:full={c.full} class:rest={c.rest}
-            data-i={i} data-k={c.k} style:--i={i} style:--p={c.A ? c.st.n / c.A : 0}
-            aria-label={c.label} tabindex={i === tabIdx ? 0 : -1} onclick={() => openDay(c.k)}
-          >
-            {#if c.st.n > 0}<span class="fill"></span>{/if}
-            <span class="d"><span class="n">{c.d.getDate()}</span>{#if app.data.notes[c.k]}<i class="pen" title="Has note"></i>{/if}</span>
-            {#each c.st.t.slice(0, 3) as x (x.id)}
-              <span class="pill {x.acc ? 'a-' + x.acc : x.tag ? 'tg-' + x.tag : ''}" class:done={x.state === 'done'} class:ex={x.state === 'excused'}>
-                <em>{x.title}</em>
-              </span>
+      <div class="grid enter" role="grid" tabindex="-1" aria-label="Month calendar" onkeydown={gridKey}>
+        {#each rows as row, ri (ri)}
+          <div class="rw" role="row">
+            {#each row as c, ci (c.k)}
+              {@const i = ri * 7 + ci}
+              <button
+                type="button" class="cell" class:out={!c.inM} class:today={c.isT} class:full={c.full} class:rest={c.rest}
+                data-i={i} data-k={c.k} style:--i={i} style:--p={c.A ? c.st.n / c.A : 0}
+                aria-label={c.label} tabindex={i === tabIdx ? 0 : -1} onclick={() => openDay(c.k)}
+              >
+                {#if c.st.n > 0}<span class="fill"></span>{/if}
+                <span class="d"><span class="n">{c.d.getDate()}</span>{#if app.data.notes[c.k]}<i class="pen" title="Has note"></i>{/if}</span>
+                {#each c.st.t.slice(0, 3) as x, ti (x.id)}
+                  <span class="pill {x.acc ? 'a-' + x.acc : x.tag ? 'tg-' + x.tag : ''}" class:lead={ti === 0} class:done={x.state === 'done'} class:ex={x.state === 'excused'}>
+                    <em>{x.title}</em>
+                  </span>
+                {/each}
+                {#if c.T > 3}<span class="more">+{c.T - 3} more</span>{/if}
+                {#if c.T}<span class="badge">{c.rest ? 'rest' : `${c.st.n}/${c.A}`}{#if c.T > 1 && !c.rest}<i class="mh">+{c.T - 1}</i>{/if}</span>{/if}
+              </button>
             {/each}
-            {#if c.T > 3}<span class="more">+{c.T - 3} more</span>{/if}
-            {#if c.T}<span class="badge">{c.rest ? 'rest' : `${c.st.n}/${c.A}`}</span>{/if}
-          </button>
+          </div>
         {/each}
       </div>
     {/key}
 
     <p class="key">
       <i class="sw"></i> Fill shows the share of the day's tasks done. A run of full cells is a streak. Striped days are rest days: they neither count nor break a streak.
-      <span class="hint"><kbd>←</kbd> <kbd>→</kbd> months · <kbd>T</kbd> today · <kbd>Ctrl K</kbd> commands</span>
+      <span class="hint"><kbd>←</kbd> <kbd>→</kbd> months · <kbd>T</kbd> today · <kbd>{mac ? '⌘ K' : 'Ctrl K'}</kbd> commands</span>
+      <span class="swipe">Swipe left or right to change month.</span>
     </p>
   {/if}
-</section>
+</div>
 
 <style>
   .wrap { position: relative; }
@@ -150,10 +159,10 @@
   .pi:disabled { opacity: .4; cursor: default; }
   .pi[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 
-  .dow, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); }
-  .dow { margin-bottom: var(--sp-2); }
+  .dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); margin-bottom: var(--sp-2); }
   .dow span { font: 500 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx2); text-align: center; }
-  .grid { grid-auto-rows: 1fr; }
+  .grid { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .rw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); }
 
   .cell {
     position: relative; overflow: hidden; min-height: 116px; padding: var(--sp-2); text-align: left;
@@ -179,7 +188,7 @@
   .pen { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
   .pill {
     display: flex; align-items: center; gap: 6px; padding: 0 var(--sp-2); line-height: 20px; border-radius: 6px; white-space: nowrap; font-size: 12px;
-    background: var(--surface-2);
+    background: var(--surface-2); max-width: 100%;
   }
   .pill::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--ac, var(--line-ctl)); }
   .pill[class*='a-'], .pill[class*='tg-'] { background: color-mix(in srgb, var(--ac) 16%, transparent); }
@@ -191,16 +200,16 @@
   .pill.ex em { font-style: italic; }
   .cell.rest { background: repeating-linear-gradient(-45deg, var(--surface) 0 6px, var(--surface-2) 6px 12px); } .cell.rest .n { color: var(--tx2); }
   .more { font-size: 11px; color: var(--tx); }
-  .badge { display: none; font: 500 11px var(--font-mono); color: var(--tx); }
+  .badge { display: none; font: 500 11px var(--font-mono); color: var(--tx); white-space: nowrap; }
+  .mh { font-style: normal; margin-left: 4px; color: var(--tx2); }
 
-  .enter .cell { animation: in .4s both; animation-delay: calc(var(--i) * 8ms); }
-  .enter .fill { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i) * 8ms + 150ms); }
-  @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+  .enter .fill { animation: rise .7s var(--ease) both; }
   @keyframes rise { from { transform: scaleY(0); } }
 
   .key { margin: var(--sp-4) 0 0; font-size: 12px; color: var(--tx2); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
   .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line-2); background: linear-gradient(to top, color-mix(in srgb, var(--good) 32%, transparent) 66%, transparent 66%); }
   .hint { margin-left: auto; }
+  .swipe { display: none; }
 
   .start {
     max-width: 620px; margin: var(--sp-5) auto 0; padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 48px);
@@ -214,12 +223,16 @@
 
   @media (max-width: 700px) {
     h1 { font-size: 30px; }
-    .grid, .dow { gap: var(--sp-1); }
-    .cell { min-height: 62px; padding: var(--sp-1) var(--sp-2); align-items: flex-start; }
+    .grid, .rw, .dow { gap: var(--sp-1); }
+    .cell { min-height: 62px; padding: var(--sp-1); align-items: flex-start; }
     .pill, .more { display: none; }
+    .pill.lead { display: flex; padding: 0 2px; gap: 4px; font-size: 11px; }
+    .pill.lead::before { display: none; }
     .badge { display: block; }
     .n { font-size: 15px; }
     .hint { display: none; }
+    .swipe { display: inline; }
+    .pi { min-height: 44px; min-width: 44px; }
     .start { margin-top: var(--sp-4); padding: var(--sp-5) var(--sp-4); }
     .start .f { flex-direction: column; align-items: stretch; }
   }

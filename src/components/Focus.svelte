@@ -33,10 +33,12 @@
       </div>
       <div class="bt">
         <button type="button" class="btn pri go" onclick={toggleFocus}>{go}</button>
-        <button type="button" class="btn" onclick={resetFocus}>Reset</button>
+        {#if canComplete}<button type="button" class="btn" onclick={completeFocusTask}>Mark complete</button>{/if}
       </div>
-      {#if canComplete}<button type="button" class="btn" onclick={completeFocusTask}>Mark complete</button>{/if}
-      <button type="button" class="btn" onclick={closeFocus}>Back to schedule</button>
+      <div class="sec">
+        <button type="button" class="btn" onclick={resetFocus}>Reset</button>
+        <button type="button" class="btn" onclick={closeFocus}>Back to schedule</button>
+      </div>
     </div>
   </div>
 {/if}
@@ -62,6 +64,7 @@
   .time { position: absolute; inset: 0; display: grid; place-items: center; font: 500 42px var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
   .sub { font-size: 14px; color: var(--tx2); min-height: 21px; }
   .dur, .bt { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; }
+  .sec { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; width: 100%; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
   .dur button { min-height: 40px; padding: 0 var(--sp-3); border-radius: 99px; border: 1px solid var(--line-ctl); background: none; font: 500 13px var(--font-mono); }
   .dur button[aria-pressed='true'] { background: var(--surface-3); border-color: var(--tx); }
   .fpill { position: fixed; right: calc(var(--sp-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--sp-4) + var(--nav-h)); z-index: 35; min-height: 44px; padding: 0 var(--sp-4); border-radius: 99px; border: 1px solid var(--line-2); background: var(--panel-strong); box-shadow: var(--shadow); font-weight: 600; animation: up .3s var(--ease); }

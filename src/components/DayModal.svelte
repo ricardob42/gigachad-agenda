@@ -1,7 +1,8 @@
 <script>
+  import { tick } from 'svelte';
   import { fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
-  import { app, closeDay, cycleTask, addTask, deleteTask, clearDay, setNote, moveTo, loadStarter, excuseRange } from '../lib/store.svelte.js';
+  import { app, closeDay, cycleTask, addTask, deleteTask, clearDay, setNote, moveTo, ask, toast, excuseRange } from '../lib/store.svelte.js';
   import { openFocus } from '../lib/focus.svelte.js';
   import { modal } from '../lib/actions.js';
   import { DW, MON, parse, dayStat, addD, key, validDate, taskAria, taskChecked } from '../lib/logic.js';
@@ -35,8 +36,20 @@
     moveTo(k, id, moveDate);
   }
   function onNote(e) { note = e.currentTarget.value; setNote(k, note); }
-  function clear() { if (clearDay(k)) note = ''; }
-  function excuse() { excuseRange(k, k); }
+  async function clear() {
+    const ok = await ask({ title: 'Clear this day?', body: 'Tasks, completions and the note for this day will be removed. You can undo from the toast.', ok: 'Clear day' });
+    if (ok && clearDay(k)) note = '';
+  }
+  function excuse() {
+    if (!canExcuse) { toast('Nothing to excuse for this day.', 'info'); return; }
+    excuseRange(k, k);
+  }
+  // Keep focus inside the list after a row is removed (delete dumps focus to body otherwise).
+  function del(e, id) {
+    const next = e.currentTarget.closest('li')?.nextElementSibling?.querySelector('.row');
+    deleteTask(k, id);
+    tick().then(() => (next?.isConnected ? next : document.querySelector('.tl .row') || titleEl)?.focus());
+  }
 </script>
 
 <div class="ov" transition:fade|global={{ duration: 140 }} onmousedown={(e) => { if (e.target === e.currentTarget) closeDay(); }} role="presentation">
@@ -51,11 +64,10 @@
         {#if st.active}{st.n} of {st.active} done{:else if st.ex}Rest day{:else}No tasks{/if}{#if st.active && st.ex}, {st.ex} excused{/if}
       </span>
       <div class="track"><i style:width="{pct}%"></i></div>
-      <span>{st.active ? `${Math.round(pct)}%` : ''}</span>
     </div>
 
     <ul class="tl">
-      {#if !st.t.length}<li class="empty">No tasks for this day.</li>{/if}
+      {#if !st.t.length}<li class="empty">No tasks yet — add one below.</li>{/if}
       {#each st.t as x (x.id)}
         <li>
           <button
@@ -71,7 +83,7 @@
           <button type="button" class="x" aria-label="Start a focus timer for {x.title}" onclick={() => openFocus(k, x.id, x.title)}><Icon name="focus" size={18} /></button>
           {#if x.custom}
             <button type="button" class="x" aria-label="Move task {x.title} to another date" aria-expanded={moving === x.id} onclick={() => openMove(x.id)}><Icon name="move" size={18} /></button>
-            <button type="button" class="x" aria-label="Delete task {x.title}" onclick={() => deleteTask(k, x.id)}><Icon name="trash" size={18} /></button>
+            <button type="button" class="x" aria-label="Delete task {x.title}" onclick={(e) => del(e, x.id)}><Icon name="trash" size={18} /></button>
           {/if}
           {#if moving === x.id}
             <div class="mv">
@@ -82,7 +94,7 @@
         </li>
       {/each}
     </ul>
-    <p class="hint">Tap a task to cycle: not done, done, excused. Excused tasks are not counted as missed and keep your streak.</p>
+    <p class="hint">Select a task to cycle: not done, done, excused. Excused tasks are not counted as missed and keep your streak.</p>
 
     <div class="addf">
       <input type="time" bind:value={time} aria-label="Time" />
@@ -95,10 +107,9 @@
 
     <div class="mf">
       <div class="f">
-        <button type="button" class="btn" disabled={!canExcuse} onclick={excuse}>Excuse routines</button>
+        <button type="button" class="btn" onclick={excuse}>Excuse this day</button>
         <button type="button" class="btn danger" onclick={clear}>Clear day</button>
       </div>
-      <button type="button" class="btn" onclick={loadStarter}>Reset to Default Schedule</button>
     </div>
   </div>
 </div>
@@ -108,7 +119,6 @@
   .dlg {
     width: 100%; max-width: 500px; max-height: calc(100dvh - 32px); overflow: auto; padding: var(--sp-5);
     border-radius: var(--r-xl); border: 1px solid var(--line-2); background: var(--panel-strong);
-    backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
     box-shadow: var(--shadow); animation: up .35s var(--ease);
   }
   @keyframes up { from { opacity: 0; transform: translateY(16px) scale(.98); } }

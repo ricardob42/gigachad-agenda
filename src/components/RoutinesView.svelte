@@ -1,12 +1,12 @@
 <script>
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
-  import { app, submitRoutine, removeRoutine, toggleArchive, reorderRoutines, stepRoutine, loadStarter, toast, excuseRange, todayKey } from '../lib/store.svelte.js';
+  import { app, submitRoutine, removeRoutine, toggleArchive, reorderRoutines, stepRoutine, toast, excuseRange, todayKey } from '../lib/store.svelte.js';
   import { ACC, DW, freqLabel, splitRoutines, moveRel, REST_MAX_DAYS } from '../lib/logic.js';
 
   const lists = $derived(splitRoutines(app.data.routines));
   let name = $state(''), time = $state('09:00'), days = $state([]), accent = $state(''), editingId = $state(null), msg = $state('');
-  let nameEl, listEl;
+  let nameEl, timeEl, daysEl, listEl;
   let restFrom = $state(todayKey()), restTo = $state(todayKey());
   // Crossing midnight while this tab is open must not excuse yesterday by default.
   let lastToday = todayKey();
@@ -17,6 +17,7 @@
 
   const accents = ['', ...ACC];
   const cap = (c) => (c ? c.charAt(0).toUpperCase() + c.slice(1) : 'Automatic');
+  const runDays = (r) => `Runs ${DW.filter((_, d) => r.days.includes(d)).join(', ')}`;
 
   // drop the edit if the routine disappeared (e.g. imported backup)
   $effect(() => { if (editingId && !app.data.routines.some((r) => r.id === editingId)) reset(); });
@@ -25,7 +26,14 @@
   function toggleDay(i) { days = days.includes(i) ? days.filter((x) => x !== i) : [...days, i]; }
   function submit() {
     const err = submitRoutine(editingId, { name, time, days, accent });
-    if (err) { msg = err; return; }
+    if (err) {
+      msg = err;
+      // Send focus to the field that failed instead of leaving it at the end of the row.
+      if (!name.trim()) nameEl?.focus();
+      else if (!days.length) daysEl?.querySelector('.dayb')?.focus();
+      else timeEl?.focus();
+      return;
+    }
     msg = editingId ? '' : 'Routine added.';
     reset();
   }
@@ -94,7 +102,7 @@
     <div class="n">
       <div class="rt">{r.name}{#if arch}<span class="chip">Archived</span>{/if}</div>
       <div class="m"><span class="mono">{r.time}</span><span class="fq">{freqLabel(r)}</span></div>
-      <div class="dcs" aria-hidden="true">{#each DW as _, d}<span class="dc" class:on={r.days.includes(d)}>{'SMTWTFS'.charAt(d)}</span>{/each}</div>
+      <div class="dcs" role="img" aria-label={runDays(r)}>{#each DW as _, d}<span class="dc" class:on={r.days.includes(d)}>{'SMTWTFS'.charAt(d)}</span>{/each}</div>
     </div>
     <div class="ra">
       {#if !arch}<button type="button" class="btn sm" aria-label="Edit routine {r.name}" onclick={() => startEdit(r)}>Edit</button>{/if}
@@ -104,26 +112,25 @@
   </li>
 {/snippet}
 
-<section class="view" id="view-routines" role="tabpanel" aria-labelledby="t-routines">
+<div class="view" id="view-routines" role="tabpanel" aria-labelledby="t-routines">
   <div class="card">
     <div class="f hd"><h2>{editingId ? 'Edit routine' : 'New routine'}</h2>{#if editingId}<span class="chip warn">Editing</span>{/if}</div>
     {#if editingId}<p class="empty">Editing keeps history: existing completions stay linked to this routine.</p>{/if}
-    <div class="f gap"><input type="text" id="routine-name" bind:this={nameEl} bind:value={name} maxlength="120" placeholder="Routine name" aria-label="Routine name" onkeydown={(e) => { if (e.key === 'Enter') submit(); }} /><input type="time" bind:value={time} aria-label="Time" /></div>
-    <div class="f gap days" role="group" aria-label="Days">
+    <div class="f gap"><input type="text" id="routine-name" bind:this={nameEl} bind:value={name} maxlength="120" placeholder="Routine name" aria-label="Routine name" onkeydown={(e) => { if (e.key === 'Enter') submit(); }} /><input type="time" bind:this={timeEl} bind:value={time} aria-label="Time" /></div>
+    <div class="f gap days" role="group" aria-label="Days" bind:this={daysEl}>
       {#each DW as dn, i}<button type="button" class="dayb" aria-pressed={days.includes(i)} aria-label={dn} onclick={() => toggleDay(i)}>{'SMTWTFS'.charAt(i)}</button>{/each}
     </div>
-    <div class="f gap sws" role="radiogroup" aria-label="Accent color" onkeydown={accKey}>
+    <div class="f gap sws" role="radiogroup" tabindex="-1" aria-label="Accent color" onkeydown={accKey}>
       {#each accents as c}
         <button type="button" role="radio" class="sw {c ? 'a-' + c : ''}" aria-checked={accent === c} tabindex={accent === c ? 0 : -1} aria-label={cap(c)} onclick={() => (accent = c)}>
           {#if c}<i></i>{:else}A{/if}
         </button>
       {/each}
     </div>
+    <p class="fmsg" class:err={!!msg && msg !== 'Routine added.'} role="status">{msg}</p>
     <div class="f gap">
       <button type="button" class="btn pri" onclick={submit}>{editingId ? 'Save changes' : 'Add routine'}</button>
       {#if editingId}<button type="button" class="btn" onclick={() => { reset(); msg = ''; }}>Cancel</button>{/if}
-      <button type="button" class="btn" onclick={loadStarter}>{lists.active.length ? 'Reset to Default Schedule' : 'Load starter schedule'}</button>
-      <span class="empty" role="status">{msg}</span>
     </div>
   </div>
 
@@ -141,7 +148,7 @@
     <div class="f gap">
       <label class="lbl">From<input type="date" bind:value={restFrom} min="1900-01-01" max="2100-12-31" /></label>
       <label class="lbl">To<input type="date" bind:value={restTo} min="1900-01-01" max="2100-12-31" /></label>
-      <button type="button" class="btn" onclick={() => excuseRange(restFrom, restTo)}>Excuse routines</button>
+      <button type="button" class="btn" onclick={() => excuseRange(restFrom, restTo)}>Excuse these days</button>
     </div>
   </div>
 
@@ -151,10 +158,12 @@
       <ul class="rl">{#each lists.archived as r (r.id)}{@render card(r, true)}{/each}</ul>
     </div>
   {/if}
-</section>
+</div>
 
 <style>
   .hd { margin-bottom: var(--sp-2); }
+  .fmsg { margin: var(--sp-3) 0 0; min-height: 1.2em; font-size: 13px; color: var(--tx2); }
+  .fmsg.err { color: var(--danger); }
   .lbl { display: grid; gap: var(--sp-1); font-size: 13px; color: var(--tx2); }
   .lbl input { min-width: 160px; }
   .gap { margin-top: var(--sp-3); }
@@ -172,7 +181,7 @@
   .ri.dragging { position: relative; z-index: 3; border-color: var(--line-2); box-shadow: var(--shadow); }
   .ri.drop-before { box-shadow: inset 0 2px 0 var(--accent); } .ri.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
   .n { flex: 1; min-width: 0; }
-  .rt { font-weight: 600; display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+  .rt { font-weight: 600; display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; min-width: 0; }
   .m { display: flex; gap: var(--sp-3); font-size: 13px; color: var(--tx2); }
   .dcs { display: flex; gap: var(--sp-1); margin-top: var(--sp-1); }
   .dc { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font: 500 11px var(--font-mono); color: var(--tx2); border: 1px solid var(--line); }
@@ -181,7 +190,7 @@
   .grip { width: 44px; height: 44px; flex: none; border: 0; background: none; color: var(--tx2); cursor: grab; touch-action: none; border-radius: var(--r-sm); display: grid; place-items: center; }
   .grip:hover { color: var(--tx); } .dragging .grip { cursor: grabbing; }
   @media (max-width: 700px) {
-    .days, .sws { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); }
+    .days, .sws { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); margin-inline: calc(-1 * var(--sp-5)); }
     .dayb, .sw { width: 100%; height: 44px; }
     .ri { flex-wrap: wrap; } .n { flex: 1 1 140px; } .ra { flex: 1 1 100%; justify-content: flex-start; }
   }

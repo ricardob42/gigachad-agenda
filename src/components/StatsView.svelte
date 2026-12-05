@@ -1,7 +1,8 @@
 <script>
+  import { tick } from 'svelte';
   import { app } from '../lib/store.svelte.js';
   import Icon from './Icon.svelte';
-  import { MON, MS, DW, addD, weekStart, dayRatio, heatLevel, streaks, streakLit, monthTotals, activeLoad, allTime, breakdown, freqLabel, dayStat } from '../lib/logic.js';
+  import { MON, MS, DW, addD, weekStart, dayRatio, heatLevel, streaks, streakLit, monthTotals, allTime, breakdown, freqLabel, dayStat } from '../lib/logic.js';
 
   const weeks = $derived(app.vw <= 700 ? 13 : 26);
 
@@ -25,27 +26,42 @@
   const sk = $derived(streaks(app.data, app.today));
   const lit = $derived(streakLit(app.data, app.today));
   const mt = $derived(monthTotals(app.data, app.month.getFullYear(), app.month.getMonth()));
-  const al = $derived(activeLoad(app.data));
   const nums = $derived([
     [String(sk.cur), 'Day streak', sk.cur > 0 && !lit ? 'at risk · finish today to keep it' : 'in a row · rest days excluded', true],
     [String(sk.best), 'Best streak', 'last 12 months'],
     [`${mt.t ? Math.round((mt.n / mt.t) * 100) : 0}%`, 'Month completion', `${mt.n}/${mt.t} · ${MON[app.month.getMonth()]} ${app.month.getFullYear()}`],
-    [String(al.active), 'Active routines', `${al.week} tasks/week${al.archived ? ` · ${al.archived} archived` : ''}`],
     [allTime(app.data).toLocaleString('en-US'), 'Tasks completed', 'all time'],
   ]);
   const last7 = $derived(Array.from({ length: 7 }, (_, j) => { const d = addD(app.today, j - 6), rt = dayRatio(app.data, d); return { d, rt, rest: !rt.t && dayStat(app.data, d).ex > 0, td: j === 6 }; }));
   const rows = $derived(breakdown(app.data, app.today));
+
+  // Roving focus: one tab stop for the heatmap, arrows move between days.
+  let heatIdx = $state(null), hmEl;
+  const heatTotal = $derived(weeks * 7);
+  const heatTab = $derived(heatIdx ?? Math.min(heatTotal - 1, (weeks - 1) * 7 + app.today.getDay()));
+  function heatKey(e) {
+    const t = e.target.closest?.('.hc');
+    if (!t) return;
+    const i = +t.dataset.hi;
+    const n = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowRight' ? i + 7 : e.key === 'ArrowLeft' ? i - 7 : e.key === 'Home' ? 0 : e.key === 'End' ? heatTotal - 1 : -1;
+    if (n < 0 || n >= heatTotal) return;
+    e.preventDefault();
+    heatIdx = n;
+    tick().then(() => hmEl?.querySelectorAll('.hc')[n]?.focus());
+  }
 </script>
 
-<section class="view" id="view-stats" role="tabpanel" aria-labelledby="t-stats">
+<div class="view" id="view-stats" role="tabpanel" aria-labelledby="t-stats">
   <div class="card">
     <h2>Consistency</h2>
     <div class="hmw">
-      <div class="hm" role="img" aria-label="Consistency heatmap, last {weeks} weeks: {heat.full} fully completed days out of {heat.withT} days with tasks.">
+      <div class="hm" role="grid" tabindex="-1" aria-label="Consistency heatmap, last {weeks} weeks: {heat.full} fully completed days out of {heat.withT} days with tasks. Use arrow keys to inspect days." bind:this={hmEl} onkeydown={heatKey}>
         {#each heat.cols as col, c}
-          <div class="hmc" style:--c={c}>
+          <div class="hmc" role="row">
             <div class="hml">{col.label}</div>
-            {#each col.cells as x}<div class="hc {x.cls}" class:td={x.td} title={x.title}></div>{/each}
+            {#each col.cells as x, r}
+              <div class="hc {x.cls}" role="cell" class:td={x.td} title={x.title} aria-label={x.title} data-hi={c * 7 + r} tabindex={c * 7 + r === heatTab ? 0 : -1}></div>
+            {/each}
           </div>
         {/each}
       </div>
@@ -87,15 +103,15 @@
       </div>
     {/if}
   </div>
-</section>
+</div>
 
 <style>
   .hmw { overflow-x: auto; padding-bottom: var(--sp-1); }
   .hm { display: flex; gap: var(--sp-1); min-width: max-content; }
   .hmc { flex: 1 1 24px; min-width: 24px; max-width: 48px; display: grid; grid-template-rows: 16px repeat(7, auto); gap: var(--sp-1); }
   .hml { font: 500 11px/16px var(--font-mono); color: var(--tx2); height: 16px; white-space: nowrap; }
-  .hc { aspect-ratio: 1; border-radius: 4px; border: 1px solid var(--line); animation: pix .5s var(--ease) both; animation-delay: calc(var(--c, 0) * 14ms); }
-  @keyframes pix { from { opacity: 0; transform: scale(.6); } }
+  .hc { aspect-ratio: 1; border-radius: 4px; border: 1px solid var(--line); }
+  .hc[tabindex='0']:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .hc.none { background: transparent; }
   .hc.lv0 { background: var(--surface-2); }
   .hc.lv1 { background: color-mix(in srgb, var(--good) 22%, transparent); border-color: color-mix(in srgb, var(--good) 30%, transparent); }
@@ -105,9 +121,9 @@
   .hc.up { border-style: dashed; } .hc.rest { border-style: dashed; background: repeating-linear-gradient(-45deg, var(--surface) 0 3px, var(--surface-3) 3px 6px); }
   .hc.td { outline: 2px solid var(--tx); outline-offset: 1px; }
   .leg { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); font-size: 12px; color: var(--tx2); flex-wrap: wrap; }
-  .leg .hc { width: 16px; animation: none; }
+  .leg .hc { width: 16px; }
 
-  .nums { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4); }
+  .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
   .num b { display: flex; align-items: center; gap: var(--sp-2); font: 600 34px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
   .fl { display: inline-flex; color: var(--accent); } .fl :global(svg) { fill: color-mix(in srgb, currentColor 30%, transparent); }
   .fl.off { color: var(--tx2); }
@@ -132,10 +148,8 @@
   .mp { height: 6px; border-radius: var(--r-sm); background: var(--surface-3); overflow: hidden; }
   .mp i { display: block; height: 100%; background: var(--ac, var(--good)); transition: width .5s var(--ease); }
   .ba { text-align: right; font-family: var(--font-mono); }
-  @media (max-width: 980px) { .nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 980px) { .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 700px) {
-    .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nums .num:last-child { grid-column: 1 / -1; }
     .btr { grid-template-columns: 28px minmax(0, 1fr) 96px; } .btr .ba { display: none; }
   }
 </style>

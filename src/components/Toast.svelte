@@ -3,8 +3,8 @@
   import { dismiss } from '../lib/store.svelte.js';
 
   let { t } = $props();
-  const total = t.act ? 6000 : 3500;
-  let left = total, start = Date.now(), tid = 0;
+  const total = $derived(t.act ? 10000 : 3500);
+  let left = 0, start = Date.now(), tid = 0;
   let hold = $state(false), out = $state(false);
 
   function kill() {
@@ -17,10 +17,10 @@
   function leave() { start = Date.now(); tid = setTimeout(kill, left); hold = false; }
   function act() { if (out) return; kill(); t.act.run(); }
 
-  onMount(() => { tid = setTimeout(kill, left); return () => clearTimeout(tid); });
+  onMount(() => { left = total; tid = setTimeout(kill, left); return () => clearTimeout(tid); });
 </script>
 
-<div class="toast {t.type}" class:out class:hold onmouseenter={enter} onmouseleave={leave} role="presentation">
+<div class="toast {t.type}" class:out class:hold onmouseenter={enter} onmouseleave={leave} onpointerdown={enter} onpointerup={leave} onpointercancel={leave} role="presentation">
   <span class="ti">{t.type === 'success' ? '✓' : t.type === 'error' ? '!' : 'i'}</span>
   <span class="msg">{t.msg}</span>
   {#if t.act}<button type="button" class="btn sm" onclick={act}>{t.act.label}</button>{/if}
@@ -37,7 +37,7 @@
   .toast.out { pointer-events: none; opacity: 0; }
   .ti { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 700 12px var(--font-mono); background: var(--surface-3); }
   .success .ti { background: var(--accent); color: var(--on-accent); }
-  .error .ti { background: color-mix(in srgb, var(--warn) 25%, transparent); color: var(--warn); }
+  .error .ti { background: color-mix(in srgb, var(--danger) 25%, transparent); color: var(--danger); }
   .msg { flex: 1; min-width: 0; }
   .btn { color: var(--accent); font-weight: 600; }
   .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); opacity: .6; transform-origin: left; animation: tbar linear forwards; }
