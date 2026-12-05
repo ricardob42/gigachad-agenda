@@ -5,11 +5,11 @@
 </script>
 
 <div class="ov" transition:fade|global={{ duration: 140 }} onmousedown={(e) => { if (e.target === e.currentTarget) answer(false); }} role="presentation">
-  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="cf-t" aria-describedby="cf-b" use:modal={{ initial: '.pri' }}>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="cf-t" aria-describedby="cf-b" use:modal={{ initial: '.cancel' }}>
     <h2 id="cf-t">{app.confirm.title}</h2>
     <p id="cf-b" class="empty">{app.confirm.body}</p>
     <div class="f acts">
-      <button type="button" class="btn" onclick={() => answer(false)}>Cancel</button>
+      <button type="button" class="btn cancel" onclick={() => answer(false)}>Cancel</button>
       <button type="button" class="btn pri" onclick={() => answer(true)}>{app.confirm.ok || 'Confirm'}</button>
     </div>
   </div>

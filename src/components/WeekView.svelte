@@ -14,7 +14,7 @@
   const headLabel = (x) => `${DW[x.d.getDay()]}, ${MON[x.d.getMonth()]} ${x.d.getDate()}, ${daySummary(x.st)}${app.data.notes[x.k] ? ', has note' : ''}`;
 </script>
 
-<section class="view" id="view-week" role="tabpanel" aria-labelledby="t-week">
+<div class="view" id="view-week" role="tabpanel" aria-labelledby="t-week">
   <div class="bar">
     <h1 aria-live="polite">{weekLabel(app.week)}</h1>
     {#if total}<span class="chip">{done}/{total} this week</span>{/if}
@@ -26,9 +26,9 @@
   </div>
 
   <div class="wgrid" class:dnd={dragT}>
-    {#each days as x, i (x.k)}
+    {#each days as x (x.k)}
       <div
-        class="wcard" class:today={x.isT} class:future={x.fut} class:over={over === x.k} data-k={x.k} style:--i={i}
+        class="wcard" class:today={x.isT} class:future={x.fut} class:over={over === x.k} data-k={x.k}
         role="group" aria-label={headLabel(x)}
         ondragover={(e) => { if (!dragT) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; over = x.k; }}
         ondragleave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) over = null; }}
@@ -78,7 +78,9 @@
       </div>
     {/each}
   </div>
-</section>
+
+  <p class="whint">Select a task to cycle: not done, done, excused.</p>
+</div>
 
 <style>
   h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.1; font-weight: 600; font-variation-settings: 'opsz' 72; }
@@ -86,12 +88,12 @@
   .wcard {
     display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); min-width: 0;
     border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface);
-    animation: in .4s both; animation-delay: calc(var(--i) * 40ms);
   }
   .wcard.today { border-color: var(--tx); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tx) 10%, transparent); }
   .dnd .wcard { border-style: dashed; }
   .wcard.over { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
   @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  .whint { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--tx2); }
   .wtop { display: flex; align-items: center; gap: var(--sp-1); }
   .wh { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: var(--sp-2); min-height: 36px; padding: 0; border: 0; background: none; text-align: left; }
   .dn { font: 600 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }

@@ -17,6 +17,7 @@
 
   const bgUrl = $derived(app.bg[app.vw <= 700 ? 'mobile' : 'desktop']);
   const overlay = $derived(!!(app.day || app.palette || app.focusOpen || app.confirm));
+  const notCurrentMonth = $derived(app.month.getFullYear() !== app.today.getFullYear() || app.month.getMonth() !== app.today.getMonth());
 
   $effect(() => {
     const t = THEMES.find((x) => x.id === app.prefs.theme) || THEMES[0];
@@ -25,6 +26,12 @@
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.color);
   });
   $effect(() => { document.body.style.overflow = overlay ? 'hidden' : ''; });
+  // Overlays join history so the system back gesture closes the topmost one instead of exiting the app.
+  $effect(() => {
+    if (overlay) { if (!history.state?.ovl) history.pushState({ ovl: true }, ''); }
+    else if (history.state?.ovl) history.back();
+  });
+  function onpopstate() { if (overlay) closeTop(); }
 
   const typing = (t) => !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
 
@@ -53,10 +60,9 @@
   }
 </script>
 
-<svelte:window bind:innerWidth={app.vw} {onkeydown} ontouchstart={touchstart} ontouchend={touchend} />
+<svelte:window bind:innerWidth={app.vw} {onkeydown} {onpopstate} ontouchstart={touchstart} ontouchend={touchend} />
 
 <div class="bgimg" class:on={!!bgUrl} style:background-image={bgUrl ? `url("${bgUrl}")` : null} aria-hidden="true"></div>
-<div class="bgvig" aria-hidden="true"></div>
 
 <div class="app">
   <Header />
@@ -70,8 +76,11 @@
     {:else if app.tab === 'stats'}<StatsView />
     {/if}
   </main>
-  <footer class="foot"><span>Gigachad Agenda</span><span class="mid"> • local-first · offline-ready</span><span> • v22</span></footer>
 </div>
+
+{#if app.vw <= 700 && app.tab === 'calendar' && notCurrentMonth}
+  <button type="button" class="ftoday" onclick={thisMonth}>Today</button>
+{/if}
 
 {#if app.day}{#key app.day}<DayModal />{/key}{/if}
 <Focus />
@@ -82,7 +91,10 @@
 <style>
   .bgimg { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
   .bgimg.on { opacity: var(--bg-image-opacity); }
-  .bgvig { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 30%, transparent 0, var(--vig) 100%); }
-  .foot { margin-top: var(--sp-6); text-align: center; font: 11.5px var(--font-mono); letter-spacing: .04em; color: var(--tx2); }
-  @media (max-width: 700px) { .mid { display: none; } }
+  .ftoday {
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 12px); transform: translateX(-50%); z-index: 40;
+    min-height: 44px; padding: 0 var(--sp-5); border-radius: 99px;
+    border: 1px solid var(--accent); background: var(--panel-strong); color: var(--accent);
+    font-weight: 600; font-size: 14px; box-shadow: var(--shadow);
+  }
 </style>

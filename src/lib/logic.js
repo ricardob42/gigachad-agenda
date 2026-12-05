@@ -160,7 +160,7 @@ export function stateOf(s, k, id) {
 }
 /** Removes empty per-day objects from both maps. */
 export function tidyDay(s, k) { dropEmpty(s.completions, k); dropEmpty(s.excused, k); }
-/** Tap cycle: open -> done -> excused -> open. Returns the state before the tap. */
+/** Select cycle: open -> done -> excused -> open. Returns the state before the tap. */
 export function nextTaskState(s, k, id) {
   const st = stateOf(s, k, id);
   if (st === 'open') slot(s.completions, k)[id] = true;
@@ -384,8 +384,11 @@ const countEntries = (d) => (d.routines || []).length + Object.values(d.customTa
 export function parseBackup(text) {
   if (text.length > BACKUP_MAX) return { error: 'File exceeds 5 MB.' };
   let o;
-  try { o = JSON.parse(text); } catch { return { error: 'Not valid JSON.' }; }
-  if (!isObj(o) || o.format !== 'gigachad-agenda-backup' || o.version !== 1 || o.storageKey !== KEY || !Array.isArray(o.routines) || !isObj(o.customTasks) || !isObj(o.completions) || (o.notes !== undefined && !isObj(o.notes)) || (o.excused !== undefined && !isObj(o.excused))) return { error: 'Invalid backup file.' };
+  try { o = JSON.parse(text); } catch { return { error: 'This file is not valid JSON.' }; }
+  if (!isObj(o)) return { error: 'This file is not a Gigachad Agenda backup.' };
+  if (o.format !== 'gigachad-agenda-backup' || o.storageKey !== KEY) return { error: "This file isn't a Gigachad Agenda backup." };
+  if (o.version !== 1) return { error: `Unsupported backup version ${o.version}. This app reads version 1 backups.` };
+  if (!Array.isArray(o.routines) || !isObj(o.customTasks) || !isObj(o.completions) || (o.notes !== undefined && !isObj(o.notes)) || (o.excused !== undefined && !isObj(o.excused))) return { error: 'This backup is missing required sections (routines, tasks, completions).' };
   const data = clean(o);
   return { data, dropped: Math.max(0, countEntries(o) - countEntries(data)) };
 }

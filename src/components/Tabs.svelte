@@ -2,7 +2,7 @@
   import Icon from './Icon.svelte';
   import { app, setTab, backupDue } from '../lib/store.svelte.js';
 
-  const TABS = [['calendar', 'Calendar'], ['week', 'Week'], ['routines', 'Routines'], ['look', 'Look'], ['backup', 'Backup'], ['stats', 'Stats']];
+  const TABS = [['calendar', 'Calendar'], ['week', 'Week'], ['routines', 'Routines'], ['look', 'Appearance'], ['backup', 'Backup'], ['stats', 'Stats']];
   const due = $derived(backupDue());
 
   function onkeydown(e) {
@@ -16,7 +16,7 @@
   }
 </script>
 
-<nav class="tabs" role="tablist" aria-label="Views" {onkeydown}>
+<div class="tabs" role="tablist" aria-label="Views" tabindex="-1" {onkeydown}>
   {#each TABS as [id, label]}
     <button type="button" class="tab" role="tab" id="t-{id}" aria-controls="view-{id}" aria-selected={app.tab === id} tabindex={app.tab === id ? 0 : -1} onclick={() => setTab(id)}>
       <Icon name={id} size={20} />
@@ -24,7 +24,7 @@
       {#if id === 'backup' && due}<i class="dot" aria-hidden="true"></i><span class="sr">, backup due</span>{/if}
     </button>
   {/each}
-</nav>
+</div>
 
 <style>
   .tabs { display: flex; gap: var(--sp-1); margin-top: var(--sp-3); padding: var(--sp-1); width: max-content; max-width: 100%; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--panel); }
@@ -40,7 +40,7 @@
     .tabs {
       position: fixed; z-index: 15; left: var(--sp-3); right: var(--sp-3); width: auto; margin: 0; justify-content: space-between;
       bottom: calc(var(--sp-2) + env(safe-area-inset-bottom, 0px)); padding: var(--sp-1);
-      border-radius: var(--r-lg); background: var(--panel-strong); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-radius: var(--r-lg); background: var(--panel-strong);
       box-shadow: var(--shadow);
     }
     .tab { flex: 1; min-width: 0; min-height: 52px; padding: 0; flex-direction: column; justify-content: center; gap: 2px; font-size: 11px; }

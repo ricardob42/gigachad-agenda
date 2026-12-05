@@ -1,18 +1,30 @@
 <script>
+  import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { app, setTheme, setDim, pickBg, clearBg } from '../lib/store.svelte.js';
   import { THEMES } from '../lib/logic.js';
 
   const KINDS = [['desktop', 'Desktop', 'Screens wider than 700px.'], ['mobile', 'Mobile', 'Screens 700px wide or narrower.']];
   const hasBg = $derived(!!(app.bg.desktop || app.bg.mobile));
+
+  // Roving tabindex, same keyboard model as the accent swatches in Routines.
+  function themeKey(e) {
+    const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const i = THEMES.findIndex((t) => t.id === app.prefs.theme);
+    const n = (i + dir + THEMES.length) % THEMES.length;
+    setTheme(THEMES[n].id);
+    tick().then(() => e.currentTarget.querySelectorAll('[role=radio]')[n]?.focus());
+  }
 </script>
 
-<section class="view" id="view-look" role="tabpanel" aria-labelledby="t-look">
+<div class="view" id="view-look" role="tabpanel" aria-labelledby="t-look">
   <div class="card">
     <h2>Palette</h2>
-    <div class="themes" role="radiogroup" aria-label="Color palette">
+    <div class="themes" role="radiogroup" tabindex="-1" aria-label="Color palette" onkeydown={themeKey}>
       {#each THEMES as t}
-        <button type="button" role="radio" class="theme" aria-checked={app.prefs.theme === t.id} onclick={() => setTheme(t.id)}>
+        <button type="button" role="radio" class="theme" aria-checked={app.prefs.theme === t.id} tabindex={app.prefs.theme === t.id ? 0 : -1} onclick={() => setTheme(t.id)}>
           <span class="chipv" style:background={t.color}><i style:background={t.accent}></i><i class="b" style:background={t.accent}></i></span>
           <b>{t.name}</b>
         </button>
@@ -40,7 +52,7 @@
   <div class="card">
     <h2>Image dimming</h2>
     <div class="f dim">
-      <input type="range" min="0" max="60" step="2" value={app.prefs.dim} disabled={!hasBg} aria-label="Background image opacity" oninput={(e) => setDim(+e.currentTarget.value)} />
+      <input type="range" min="0" max="60" step="2" value={app.prefs.dim} disabled={!hasBg} aria-label="Image dimming" oninput={(e) => setDim(+e.currentTarget.value)} />
       <span class="mono">{app.prefs.dim}%</span>
     </div>
     <p class="empty">{hasBg ? 'How strongly the background image shows through.' : 'Choose a background image to adjust this.'}</p>
@@ -48,7 +60,7 @@
 
   {#if !app.bg.available}<p class="empty warn" role="status">Cache Storage is unavailable in this browser. Backgrounds cannot be saved here, but the app keeps working.</p>{/if}
   <p class="empty lock"><Icon name="lock" size={16} />Stored locally in your browser only — never uploaded to any server.</p>
-</section>
+</div>
 
 <style>
   .themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
