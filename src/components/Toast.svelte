@@ -30,18 +30,24 @@
 <style>
   .toast {
     pointer-events: auto; position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--sp-3);
-    max-width: min(440px, 100%); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
-    border: 1px solid var(--line-2); background: var(--panel-strong); box-shadow: var(--shadow); font-size: 14px;
+    max-width: min(440px, 100%); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm);
+    border: 1px solid var(--line-2);
+    background: var(--panel); box-shadow: var(--shadow); font-size: 14px;
     animation: tin .3s var(--ease) both; transition: opacity .2s;
   }
+  .toast.success { border-color: var(--good); }
+  .toast.error { border-color: var(--danger); }
   .toast.out { pointer-events: none; opacity: 0; }
-  .ti { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 700 12px var(--font-mono); background: var(--surface-3); }
-  .success .ti { background: var(--accent); color: var(--on-accent); }
-  .error .ti { background: color-mix(in srgb, var(--danger) 25%, transparent); color: var(--danger); }
+  .ti {
+    width: 22px; height: 22px; border-radius: var(--r-xs); display: grid; place-items: center; flex: none;
+    font: 700 12px var(--font-mono); border: 1px solid var(--line-2); color: var(--tx2);
+  }
+  .success .ti { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .error .ti { color: var(--danger); border-color: var(--danger); }
   .msg { flex: 1; min-width: 0; }
   .btn { color: var(--accent); font-weight: 600; }
-  .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); opacity: .6; transform-origin: left; animation: tbar linear forwards; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; animation: tbar linear forwards; }
   .hold .bar { animation-play-state: paused; }
-  @keyframes tin { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+  @keyframes tin { from { opacity: 0; transform: translateY(8px); } }
   @keyframes tbar { to { transform: scaleX(0); } }
 </style>

@@ -1,25 +1,30 @@
 <script>
   import Icon from './Icon.svelte';
-  import { app } from '../lib/store.svelte.js';
+  import { app, backupDue } from '../lib/store.svelte.js';
   import { streaks, streakLit } from '../lib/logic.js';
 
   const cur = $derived(streaks(app.data, app.today).cur);
   const lit = $derived(streakLit(app.data, app.today));
   const risk = $derived(!lit && cur > 0);
+  const due = $derived(backupDue());
   const tip = $derived(lit ? `Current streak: ${cur} ${cur === 1 ? 'day' : 'days'}` : risk ? `Streak of ${cur} ${cur === 1 ? 'day' : 'days'} is at risk: finish today's tasks to keep it` : 'No active streak');
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 </script>
 
 <header class="top">
-  <div class="logo" aria-hidden="true"><Icon name="calendar" size={22} stroke={2.1} /></div>
-  <div class="brand">
-    <b>Gigachad<span> Agenda</span></b>
-  </div>
+  <div class="brand">Gigachad Agenda</div>
   <div class="right">
     <div class="streak" class:off={!lit} role="img" aria-label={tip} title={tip}>
-      <Icon name="flame" size={20} /><b class="mono">{cur}</b>{#if risk}<span class="atrisk">at risk</span>{/if}
+      <span class="slabel mono">streak</span>
+      <b class="mono">{cur}</b>
+      {#if risk}<span class="atrisk">at risk</span>{/if}
     </div>
-    <button class="btn pbtn" type="button" aria-label="Open command palette" onclick={() => (app.palette = true)}>
+    {#if due}
+      <span class="bdue" role="img" aria-label="Backup due" title="Backup due">
+        <i aria-hidden="true"></i><span class="sr">Backup due</span>
+      </span>
+    {/if}
+    <button class="cmdk" type="button" aria-label="Open command palette" onclick={() => (app.palette = true)}>
       <Icon name="search" size={16} />
       <kbd>{mac ? '⌘ K' : 'Ctrl K'}</kbd>
     </button>
@@ -28,23 +33,40 @@
 
 <style>
   .top {
-    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
-    display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0;
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; gap: var(--sp-3);
+    padding: var(--sp-3) 0;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
-  .logo {
-    width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center;
-    background: var(--accent); color: var(--on-accent);
+  .brand {
+    font: 600 22px/1 var(--font-display); font-variation-settings: 'opsz' 72;
+    letter-spacing: -.02em; white-space: nowrap;
   }
-  .brand b { display: block; font: 700 21px/1.05 var(--font-display); letter-spacing: -.02em; }
-  .brand b span { font: 300 12px var(--font-body); letter-spacing: .24em; text-transform: uppercase; color: var(--tx2); margin-left: 2px; }
   .right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); }
   .streak { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--accent); }
+  .slabel { font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--tx2); }
   .streak b { font-weight: 600; font-size: 15px; }
-  .streak :global(svg) { fill: color-mix(in srgb, currentColor 30%, transparent); }
   .streak.off { color: var(--tx2); }
-  .atrisk { font: 500 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: 99px; padding: 1px 6px; }
-  .pbtn { display: inline-flex; align-items: center; gap: var(--sp-2); }
-  @media (max-width: 700px) { .pbtn kbd { display: none; } .pbtn { width: 44px; padding: 0; justify-content: center; } .right { gap: var(--sp-2); } }
+  .atrisk {
+    font: 500 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+    color: var(--warn); border-bottom: 1px dashed var(--warn);
+  }
+  .bdue { width: 8px; height: 8px; display: inline-block; }
+  .bdue i { display: block; width: 8px; height: 8px; background: var(--warn); border-radius: var(--r-xs); }
+  .cmdk {
+    display: inline-flex; align-items: center; gap: var(--sp-2);
+    min-height: 40px; padding: 0 var(--sp-2); border-radius: var(--r-sm);
+    border: 1px solid var(--line); background: none; color: var(--tx2);
+    transition: border-color .12s, color .12s, background .12s;
+  }
+  .cmdk:hover { border-color: var(--line-2); background: var(--surface); color: var(--tx); }
+  .cmdk kbd { border: 0; background: none; padding: 0; color: inherit; }
+  @media (max-width: 700px) {
+    .brand { font-size: var(--fs-h2); }
+    .cmdk { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+    .cmdk kbd { display: none; }
+    .right { gap: var(--sp-2); }
+    .slabel { display: none; }
+  }
 </style>

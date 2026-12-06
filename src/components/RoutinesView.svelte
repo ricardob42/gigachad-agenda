@@ -86,7 +86,7 @@
   }
 </script>
 
-{#snippet card(r, arch)}
+{#snippet routine(r, arch)}
   <li
     class="ri {r.accent ? 'a-' + r.accent : ''}" class:arch class:editing={r.id === editingId} class:dragging={drag?.id === r.id}
     class:drop-before={drag?.tgt?.id === r.id && !drag.tgt.after} class:drop-after={drag?.tgt?.id === r.id && drag.tgt.after}
@@ -99,9 +99,10 @@
         onkeydown={(e) => gripKey(e, r.id)}
       ><Icon name="grip" size={20} /></button>
     {/if}
+    <span class="tm mono">{r.time}</span>
     <div class="n">
       <div class="rt">{r.name}{#if arch}<span class="chip">Archived</span>{/if}</div>
-      <div class="m"><span class="mono">{r.time}</span><span class="fq">{freqLabel(r)}</span></div>
+      <div class="fq">{freqLabel(r)}</div>
       <div class="dcs" role="img" aria-label={runDays(r)}>{#each DW as _, d}<span class="dc" class:on={r.days.includes(d)}>{'SMTWTFS'.charAt(d)}</span>{/each}</div>
     </div>
     <div class="ra">
@@ -113,14 +114,23 @@
 {/snippet}
 
 <div class="view" id="view-routines" role="tabpanel" aria-labelledby="t-routines">
-  <div class="card">
-    <div class="f hd"><h2>{editingId ? 'Edit routine' : 'New routine'}</h2>{#if editingId}<span class="chip warn">Editing</span>{/if}</div>
-    {#if editingId}<p class="empty">Editing keeps history: existing completions stay linked to this routine.</p>{/if}
-    <div class="f gap"><input type="text" id="routine-name" bind:this={nameEl} bind:value={name} maxlength="120" placeholder="Routine name" aria-label="Routine name" onkeydown={(e) => { if (e.key === 'Enter') submit(); }} /><input type="time" bind:this={timeEl} bind:value={time} aria-label="Time" /></div>
-    <div class="f gap days" role="group" aria-label="Days" bind:this={daysEl}>
+  <h1 class="vh">Routines</h1>
+
+  <section class="form-sec">
+    <div class="list-head"><h2>{editingId ? 'Edit routine' : 'New routine'}</h2>{#if editingId}<span class="chip warn">Editing</span>{/if}</div>
+    {#if editingId}<p class="empty note">Editing keeps history: existing completions stay linked to this routine.</p>{/if}
+    <div class="fields">
+      <label class="lbl">Name
+        <input type="text" id="routine-name" bind:this={nameEl} bind:value={name} maxlength="120" placeholder="Routine name" aria-label="Routine name" onkeydown={(e) => { if (e.key === 'Enter') submit(); }} />
+      </label>
+      <label class="lbl">Time
+        <input type="time" bind:this={timeEl} bind:value={time} aria-label="Time" />
+      </label>
+    </div>
+    <div class="days" role="group" aria-label="Days" bind:this={daysEl}>
       {#each DW as dn, i}<button type="button" class="dayb" aria-pressed={days.includes(i)} aria-label={dn} onclick={() => toggleDay(i)}>{'SMTWTFS'.charAt(i)}</button>{/each}
     </div>
-    <div class="f gap sws" role="radiogroup" tabindex="-1" aria-label="Accent color" onkeydown={accKey}>
+    <div class="sws" role="radiogroup" tabindex="-1" aria-label="Accent color" onkeydown={accKey}>
       {#each accents as c}
         <button type="button" role="radio" class="sw {c ? 'a-' + c : ''}" aria-checked={accent === c} tabindex={accent === c ? 0 : -1} aria-label={cap(c)} onclick={() => (accent = c)}>
           {#if c}<i></i>{:else}A{/if}
@@ -128,70 +138,120 @@
       {/each}
     </div>
     <p class="fmsg" class:err={!!msg && msg !== 'Routine added.'} role="status">{msg}</p>
-    <div class="f gap">
+    <div class="f">
       <button type="button" class="btn pri" onclick={submit}>{editingId ? 'Save changes' : 'Add routine'}</button>
       {#if editingId}<button type="button" class="btn" onclick={() => { reset(); msg = ''; }}>Cancel</button>{/if}
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <div class="f hd"><h2>Routines</h2><span class="chip">{lists.active.length} routine{lists.active.length === 1 ? '' : 's'}{lists.archived.length ? ` · ${lists.archived.length} archived` : ''}</span></div>
+  <section class="list-sec">
+    <div class="list-head"><h2>Routines</h2><span class="chip">{lists.active.length} routine{lists.active.length === 1 ? '' : 's'}{lists.archived.length ? ` · ${lists.archived.length} archived` : ''}</span></div>
     <ul class="rl" bind:this={listEl}>
       {#if !lists.active.length}<li class="empty">No routines yet.</li>{/if}
-      {#each lists.active as r (r.id)}{@render card(r, false)}{/each}
+      {#each lists.active as r (r.id)}{@render routine(r, false)}{/each}
     </ul>
-  </div>
+  </section>
 
-  <div class="card" id="rest-card">
-    <h2>Rest period</h2>
-    <p class="empty">For sickness, injury or an emergency. Scheduled routine sessions in the range are excused: they don't count as missed and don't break your streak. Anything already done stays done. Up to {REST_MAX_DAYS} days.</p>
+  <section class="sec rest" id="rest-card">
+    <h2 class="k">Rest period</h2>
+    <p class="empty note">For sickness, injury or an emergency. Scheduled routine sessions in the range are excused: they don't count as missed and don't break your streak. Anything already done stays done. Up to {REST_MAX_DAYS} days.</p>
     <div class="f gap">
       <label class="lbl">From<input type="date" bind:value={restFrom} min="1900-01-01" max="2100-12-31" /></label>
       <label class="lbl">To<input type="date" bind:value={restTo} min="1900-01-01" max="2100-12-31" /></label>
       <button type="button" class="btn" onclick={() => excuseRange(restFrom, restTo)}>Excuse these days</button>
     </div>
-  </div>
+  </section>
 
   {#if lists.archived.length}
-    <div class="card" id="archived-card">
-      <h2>Archived</h2>
-      <ul class="rl">{#each lists.archived as r (r.id)}{@render card(r, true)}{/each}</ul>
-    </div>
+    <details class="arch" id="archived-card">
+      <summary>Archived <span class="mono">{lists.archived.length}</span></summary>
+      <ul class="rl">{#each lists.archived as r (r.id)}{@render routine(r, true)}{/each}</ul>
+    </details>
   {/if}
 </div>
 
 <style>
-  .hd { margin-bottom: var(--sp-2); }
+  .form-sec, .list-sec { border-top: 1px solid var(--line); padding: var(--sp-4) 0; margin-top: var(--sp-4); }
+  .list-head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-3); }
+  .note { margin: var(--sp-2) 0 var(--sp-3); max-width: var(--measure); }
+  .fields { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+  .fields .lbl { flex: 1 1 160px; }
+  .lbl { display: grid; gap: var(--sp-1); font-size: 13px; color: var(--tx2); }
+  .lbl input { min-width: 140px; }
+  .days { display: flex; gap: var(--sp-1); margin-top: var(--sp-3); }
+  .dayb {
+    width: 40px; height: 40px; border-radius: var(--r-xs); border: 1px solid var(--line-ctl);
+    background: var(--bg); font: 500 14px var(--font-mono); color: var(--tx2);
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .dayb:hover { border-color: var(--tx); color: var(--tx); }
+  .dayb[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .sws { display: flex; gap: var(--sp-1); margin-top: var(--sp-3); flex-wrap: wrap; }
+  .sw {
+    width: 40px; height: 40px; border-radius: var(--r-xs); border: 1px solid var(--line-ctl);
+    background: var(--bg); display: grid; place-items: center; font: 600 12px var(--font-mono); color: var(--tx2);
+  }
+  .sw i { width: 20px; height: 20px; background: var(--ac); }
+  .sw[aria-checked='true'] { border: 2px solid var(--tx); color: var(--tx); }
   .fmsg { margin: var(--sp-3) 0 0; min-height: 1.2em; font-size: 13px; color: var(--tx2); }
   .fmsg.err { color: var(--danger); }
-  .lbl { display: grid; gap: var(--sp-1); font-size: 13px; color: var(--tx2); }
-  .lbl input { min-width: 160px; }
   .gap { margin-top: var(--sp-3); }
-  .f input[type='text'] { flex: 1; min-width: 140px; }
-  .dayb { width: 40px; height: 40px; border-radius: var(--r-sm); border: 1px solid var(--line-ctl); background: none; font: 500 14px var(--font-mono); transition: background .15s, transform .1s; }
-  .dayb[aria-pressed='true'] { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 700; }
-  .dayb:active { transform: scale(.94); }
-  .sw { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-ctl); background: none; display: grid; place-items: center; font: 600 13px var(--font-mono); color: var(--tx2); }
-  .sw i { width: 20px; height: 20px; border-radius: 50%; background: var(--ac); }
-  .sw[aria-checked='true'] { border: 2px solid var(--tx); color: var(--tx); }
-  .rl { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
-  .ri { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: 1px solid var(--line); border-left: 3px solid var(--ac, var(--line-2)); background: var(--surface); transition: box-shadow .15s; }
-  .ri.arch { border-style: dashed; border-left-style: dashed; }
-  .ri.editing { border-color: color-mix(in srgb, var(--warn) 60%, transparent); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
-  .ri.dragging { position: relative; z-index: 3; border-color: var(--line-2); box-shadow: var(--shadow); }
-  .ri.drop-before { box-shadow: inset 0 2px 0 var(--accent); } .ri.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
-  .n { flex: 1; min-width: 0; }
+  .rl { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ri {
+    position: relative; display: grid; grid-template-columns: 44px 64px minmax(0, 1fr) auto;
+    grid-template-areas: 'grip time name actions'; align-items: center; gap: var(--sp-2);
+    padding: var(--sp-2) 0; border-bottom: 1px solid var(--line);
+    transition: background .12s;
+  }
+  .ri:hover { background: var(--surface); }
+  .ri.arch { opacity: .72; border-bottom-style: dashed; }
+  .ri.editing { background: var(--surface); }
+  .ri.dragging { z-index: 3; background: var(--panel); border-bottom-color: var(--line-2); box-shadow: var(--shadow); }
+  .ri.drop-before::before, .ri.drop-after::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--accent);
+  }
+  .ri.drop-before::before { top: -1px; }
+  .ri.drop-after::after { bottom: -1px; }
+  .grip {
+    grid-area: grip; width: 44px; height: 44px; flex: none; border: 0; background: none;
+    color: var(--tx2); cursor: grab; touch-action: none; border-radius: var(--r-xs); display: grid; place-items: center;
+  }
+  .grip:hover { color: var(--tx); background: var(--surface-2); }
+  .dragging .grip { cursor: grabbing; }
+  .ri .tm { grid-area: time; font: 500 13px var(--font-mono); color: var(--tx2); }
+  .n { grid-area: name; min-width: 0; }
   .rt { font-weight: 600; display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; min-width: 0; }
-  .m { display: flex; gap: var(--sp-3); font-size: 13px; color: var(--tx2); }
-  .dcs { display: flex; gap: var(--sp-1); margin-top: var(--sp-1); }
-  .dc { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font: 500 11px var(--font-mono); color: var(--tx2); border: 1px solid var(--line); }
-  .dc.on { background: color-mix(in srgb, var(--ac, var(--tx2)) 22%, transparent); border-color: var(--ac, var(--line-2)); color: var(--tx); }
-  .ra { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
-  .grip { width: 44px; height: 44px; flex: none; border: 0; background: none; color: var(--tx2); cursor: grab; touch-action: none; border-radius: var(--r-sm); display: grid; place-items: center; }
-  .grip:hover { color: var(--tx); } .dragging .grip { cursor: grabbing; }
+  .fq { font-size: 12px; color: var(--tx2); margin-top: 2px; }
+  .dcs { display: flex; gap: 3px; margin-top: var(--sp-1); }
+  .dc {
+    width: 16px; height: 20px; display: grid; place-items: center;
+    font: 500 11px var(--font-mono); color: var(--tx2);
+    border-bottom: 1px solid transparent;
+  }
+  .dc.on { color: var(--tx); border-bottom: 2px solid var(--ac, var(--accent)); }
+  .ra { grid-area: actions; display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
+
+  .rest { margin-top: var(--sp-4); border: 1px dashed var(--line-2); padding: var(--sp-4); }
+  .rest .k { margin-bottom: var(--sp-2); }
+
+  .arch { margin-top: var(--sp-4); border-top: 1px solid var(--line); }
+  .arch summary {
+    min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); cursor: pointer;
+    font: 500 var(--fs-label) var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tx2);
+  }
+  .arch summary:hover { color: var(--tx); }
+
   @media (max-width: 700px) {
-    .days, .sws { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); margin-inline: calc(-1 * var(--sp-5)); }
+    .fields { flex-direction: column; }
+    .fields .lbl { flex: none; }
+    .days, .sws { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); }
     .dayb, .sw { width: 100%; height: 44px; }
-    .ri { flex-wrap: wrap; } .n { flex: 1 1 140px; } .ra { flex: 1 1 100%; justify-content: flex-start; }
+    .ri {
+      grid-template-columns: 44px minmax(0, 1fr);
+      grid-template-areas: 'grip time' 'name name' 'actions actions';
+      row-gap: var(--sp-2);
+    }
+    .ri.arch { grid-template-areas: 'time time' 'name name' 'actions actions'; }
+    .ra { justify-content: flex-start; }
   }
 </style>

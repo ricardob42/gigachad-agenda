@@ -94,18 +94,26 @@
 </div>
 
 <style>
-  .pal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--sp-6) * 2 + env(safe-area-inset-top, 0px)) var(--sp-4) var(--sp-4); background: var(--scrim); }
-  .pbox { width: 100%; max-width: 580px; max-height: calc(100dvh - 120px); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-xl); border: 1px solid var(--line-2); background: var(--panel-strong); box-shadow: var(--shadow); animation: pin .2s var(--ease); }
-  @keyframes pin { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
-  .prow { display: flex; gap: var(--sp-2); padding: var(--sp-3); border-bottom: 1px solid var(--line); }
+  .pal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-4) var(--sp-4); background: var(--scrim); }
+  .pbox {
+    width: 100%; max-width: 580px; max-height: calc(100dvh - 96px); display: flex; flex-direction: column; overflow: hidden;
+    border-radius: var(--r-md); border: 1px solid var(--line-2); background: var(--panel);
+    box-shadow: var(--shadow); animation: pin .2s var(--ease);
+  }
+  @keyframes pin { from { opacity: 0; transform: translateY(-8px); } }
+  .prow { display: flex; gap: var(--sp-2); padding: var(--sp-3); border-bottom: 1px solid var(--line-2); }
   .prow input { flex: 1; min-width: 0; }
-  .plist { list-style: none; margin: 0; padding: var(--sp-2); overflow: auto; display: grid; gap: 2px; }
-  .psec { padding: var(--sp-2) var(--sp-3) 2px; font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--tx2); }
-  .pit { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-3); border-radius: var(--r-sm); cursor: pointer; }
-  .pit.sel { background: var(--surface-3); box-shadow: inset 3px 0 0 var(--accent); }
+  .plist { list-style: none; margin: 0; padding: var(--sp-2); overflow: auto; display: grid; gap: 1px; }
+  .psec {
+    padding: var(--sp-2) var(--sp-2) var(--sp-1); border-bottom: 1px solid var(--line);
+    font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tx2);
+  }
+  .pit { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-2); cursor: pointer; }
+  .pit.sel { background: var(--surface-2); }
+  .pit.sel .plb { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .pic { width: 20px; display: grid; place-items: center; color: var(--tx2); }
-  .plb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .phn { font: 12px var(--font-mono); color: var(--tx2); }
+  .plb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .phn { font: 500 11px var(--font-mono); color: var(--tx2); }
   .pempty { padding: var(--sp-5); text-align: center; color: var(--tx2); }
   .pft { display: flex; gap: var(--sp-4); padding: var(--sp-2) var(--sp-3); border-top: 1px solid var(--line); font-size: 12px; color: var(--tx2); }
   @media (max-width: 700px) { .esc, .pft { display: none; } .pal { padding-top: calc(var(--sp-4) + env(safe-area-inset-top, 0px)); } }

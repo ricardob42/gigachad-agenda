@@ -39,7 +39,7 @@
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key && e.key.toLowerCase() === 'k') { e.preventDefault(); app.palette = !app.palette; return; }
     if (e.key === 'Escape') { if (closeTop()) e.preventDefault(); return; }
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target) && !overlay) { e.preventDefault(); app.palette = true; return; }
-    if (overlay || (app.tab !== 'calendar' && app.tab !== 'week') || e.target.closest?.('.grid') || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (overlay || (app.tab !== 'calendar' && app.tab !== 'week') || e.target.closest?.('.hgrid') || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'ArrowLeft') stepNav(-1);
     else if (e.key === 'ArrowRight') stepNav(1);
     else if (e.key === 't' || e.key === 'T') (app.tab === 'week' ? thisWeek : thisMonth)();
@@ -89,12 +89,16 @@
 <Toasts />
 
 <style>
-  .bgimg { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .bgimg {
+    position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center;
+    opacity: 0; transition: opacity .4s var(--ease); pointer-events: none;
+  }
   .bgimg.on { opacity: var(--bg-image-opacity); }
   .ftoday {
     position: fixed; left: 50%; bottom: calc(var(--nav-h) + 12px); transform: translateX(-50%); z-index: 40;
-    min-height: 44px; padding: 0 var(--sp-5); border-radius: 99px;
-    border: 1px solid var(--accent); background: var(--panel-strong); color: var(--accent);
-    font-weight: 600; font-size: 14px; box-shadow: var(--shadow);
+    min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-sm);
+    border: 1px solid var(--accent); background: var(--panel); color: var(--accent);
+    font: 500 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+    box-shadow: var(--shadow);
   }
 </style>

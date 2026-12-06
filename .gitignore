@@ -1,0 +1,10 @@
+node_modules
+dist
+.superpowers
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+.vercel
+.impeccable/config.local.json

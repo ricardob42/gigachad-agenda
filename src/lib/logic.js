@@ -33,10 +33,10 @@ const STARTER = [
 const STATE_TEXT = { open: 'not done', done: 'done', excused: 'excused, not counted as missed' };
 
 export const THEMES = [
-  { id: 'ink', name: 'Ink', color: '#0c0d10', accent: '#d7f25c' },
-  { id: 'aurora', name: 'Aurora', color: '#071017', accent: '#5eead4' },
-  { id: 'ember', name: 'Ember', color: '#120b0b', accent: '#ff8a5b' },
-  { id: 'paper', name: 'Paper', color: '#f3eee4', accent: '#2a6b4f' },
+  { id: 'ink', name: 'Ink', color: '#0a0e12', panel: '#13181e', accent: '#c2e233' },
+  { id: 'aurora', name: 'Aurora', color: '#02121a', panel: '#051b25', accent: '#3adfd7' },
+  { id: 'ember', name: 'Ember', color: '#170d08', panel: '#22150f', accent: '#fb8371' },
+  { id: 'paper', name: 'Paper', color: '#f6efe3', panel: '#fdfaf4', accent: '#005129' },
 ];
 
 /* ---------- dates ---------- */
