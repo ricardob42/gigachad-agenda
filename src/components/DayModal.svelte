@@ -55,14 +55,15 @@
 <div class="ov" transition:fade|global={{ duration: 140 }} onmousedown={(e) => { if (e.target === e.currentTarget) closeDay(); }} role="presentation">
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt" use:modal={{ initial: '.close' }}>
     <div class="mh">
-      <h2 id="mt">{DW[d.getDay()]}, {MON[d.getMonth()]} {d.getDate()} <small>{d.getFullYear()}</small></h2>
+      <div class="head">
+        <span class="k">{DW[d.getDay()]}</span>
+        <h2 id="mt">{MON[d.getMonth()]} {d.getDate()} <small>{d.getFullYear()}</small></h2>
+      </div>
       <button type="button" class="x close" aria-label="Close" onclick={closeDay}><Icon name="close" size={18} /></button>
     </div>
 
     <div class="prog" aria-live="polite">
-      <span>
-        {#if st.active}{st.n} of {st.active} done{:else if st.ex}Rest day{:else}No tasks{/if}{#if st.active && st.ex}, {st.ex} excused{/if}
-      </span>
+      <span>{#if st.active}{st.n} of {st.active} done{:else if st.ex}Rest day{:else}No tasks{/if}{#if st.active && st.ex}, {st.ex} excused{/if}</span>
       <div class="track"><i style:width="{pct}%"></i></div>
     </div>
 
@@ -77,6 +78,7 @@
             <span class="box">
               {#if x.state === 'done'}<Icon name="check" size={14} stroke={3} />{:else if x.state === 'excused'}<Icon name="rest" size={13} stroke={2.4} />{/if}
             </span>
+            <i class="ac" aria-hidden="true"></i>
             <span class="tm">{x.time}</span>
             <span class="t">{x.title}</span>
           </button>
@@ -117,33 +119,34 @@
 <style>
   .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); background: var(--scrim); }
   .dlg {
-    width: 100%; max-width: 500px; max-height: calc(100dvh - 32px); overflow: auto; padding: var(--sp-5);
-    border-radius: var(--r-xl); border: 1px solid var(--line-2); background: var(--panel-strong);
-    box-shadow: var(--shadow); animation: up .35s var(--ease);
+    width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); overflow: auto; padding: var(--sp-5);
+    border-radius: var(--r-lg); border: 1px solid var(--line-2); background: var(--panel);
+    box-shadow: var(--shadow); animation: up .3s var(--ease);
   }
-  @keyframes up { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+  @keyframes up { from { opacity: 0; transform: translateY(12px); } }
   .mh { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
-  h2 { font-size: 26px; line-height: 1.15; }
-  h2 small { font-weight: 300; font-size: 16px; color: var(--tx2); }
+  .head { display: grid; gap: var(--sp-1); }
+  h2 { font-family: var(--font-display); font-size: 30px; line-height: 1.05; font-variation-settings: 'opsz' 72; }
+  h2 small { font: 400 15px var(--font-mono); color: var(--tx2); margin-left: var(--sp-1); }
   .prog { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0; font: 500 12px var(--font-mono); color: var(--tx2); }
-  .track { flex: 1; height: 6px; border-radius: var(--r-sm); background: var(--surface-3); overflow: hidden; }
-  .track i { display: block; height: 100%; background: var(--good); border-radius: var(--r-sm); transition: width .4s var(--ease); }
-  .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-  .tl li { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-  .tl li .row { flex: 1; min-width: 0; width: auto; }
-  .tl li.empty { display: block; }
+  .track { flex: 1; height: 2px; background: var(--surface-3); overflow: hidden; }
+  .track i { display: block; height: 100%; background: var(--good); transition: width .3s var(--ease); }
+  .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .tl li { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; border-bottom: 1px solid var(--line); }
+  .tl li .row { flex: 1; min-width: 0; width: auto; border-bottom: 0; }
+  .tl li.empty { display: block; border-bottom: 0; padding: var(--sp-2) 0; }
   .hint { margin: var(--sp-2) 0 var(--sp-4); font-size: 12px; color: var(--tx2); }
-  .mv { flex-basis: 100%; display: flex; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-sm); background: var(--surface-2); animation: up .2s both; }
+  .mv { flex-basis: 100%; display: flex; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px dashed var(--line-2); }
   .mv input { flex: 1; min-width: 0; }
-  .addf { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+  .addf { display: flex; gap: var(--sp-2); padding: var(--sp-3) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-4); }
   .addf input[type='text'] { flex: 1; min-width: 0; }
   .nh { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: var(--sp-2); }
   .nh span { color: var(--tx2); } .nh span.hi { color: var(--warn); }
-  .mf { display: flex; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-4); }
+  .mf { display: flex; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
   @media (max-width: 700px) {
     .ov { align-items: flex-end; padding: 0; }
-    h2 small { display: block; margin-top: 2px; }
-    .dlg { max-width: none; max-height: 92dvh; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); animation: sheet .4s var(--ease); }
+    h2 small { display: block; margin: var(--sp-1) 0 0; }
+    .dlg { max-width: none; max-height: 92dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); animation: sheet .35s var(--ease); }
     @keyframes sheet { from { transform: translateY(100%); } }
   }
 </style>

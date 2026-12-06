@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T13:48:19.005Z",
+  "title": "Design System: Gigachad Agenda",
+  "extensions": {
+    "colorMeta": {
+      "ink-bg": {
+        "role": "neutral",
+        "displayName": "Ink Desk",
+        "canonical": "#0a0e12",
+        "tonalRamp": [
+          "oklch(0.15 0.007 255)",
+          "oklch(0.26 0.010 255)",
+          "oklch(0.38 0.012 255)",
+          "oklch(0.5 0.012 255)",
+          "oklch(0.62 0.012 255)",
+          "oklch(0.74 0.012 255)",
+          "oklch(0.85 0.010 255)",
+          "oklch(0.95 0.005 255)"
+        ]
+      },
+      "ink-surface": {
+        "role": "neutral",
+        "displayName": "Ink Panel",
+        "canonical": "#13181e",
+        "tonalRamp": [
+          "oklch(0.15 0.008 255)",
+          "oklch(0.26 0.011 255)",
+          "oklch(0.38 0.014 255)",
+          "oklch(0.5 0.014 255)",
+          "oklch(0.62 0.014 255)",
+          "oklch(0.74 0.014 255)",
+          "oklch(0.85 0.011 255)",
+          "oklch(0.95 0.006 255)"
+        ]
+      },
+      "ink-accent": {
+        "role": "primary",
+        "displayName": "Ink Lime",
+        "canonical": "#c2e233",
+        "tonalRamp": [
+          "oklch(0.15 0.105 120)",
+          "oklch(0.26 0.152 120)",
+          "oklch(0.38 0.190 120)",
+          "oklch(0.5 0.190 120)",
+          "oklch(0.62 0.190 120)",
+          "oklch(0.74 0.190 120)",
+          "oklch(0.85 0.152 120)",
+          "oklch(0.95 0.086 120)"
+        ]
+      },
+      "aurora-bg": {
+        "role": "neutral",
+        "displayName": "Aurora Desk",
+        "canonical": "#02121a",
+        "tonalRamp": [
+          "oklch(0.15 0.015 230)",
+          "oklch(0.26 0.022 230)",
+          "oklch(0.38 0.028 230)",
+          "oklch(0.5 0.028 230)",
+          "oklch(0.62 0.028 230)",
+          "oklch(0.74 0.028 230)",
+          "oklch(0.85 0.022 230)",
+          "oklch(0.95 0.013 230)"
+        ]
+      },
+      "aurora-surface": {
+        "role": "neutral",
+        "displayName": "Aurora Panel",
+        "canonical": "#051b25",
+        "tonalRamp": [
+          "oklch(0.15 0.019 230)",
+          "oklch(0.26 0.028 230)",
+          "oklch(0.38 0.035 230)",
+          "oklch(0.5 0.035 230)",
+          "oklch(0.62 0.035 230)",
+          "oklch(0.74 0.035 230)",
+          "oklch(0.85 0.028 230)",
+          "oklch(0.95 0.016 230)"
+        ]
+      },
+      "aurora-accent": {
+        "role": "primary",
+        "displayName": "Aurora Teal",
+        "canonical": "#3adfd7",
+        "tonalRamp": [
+          "oklch(0.15 0.072 190)",
+          "oklch(0.26 0.104 190)",
+          "oklch(0.38 0.130 190)",
+          "oklch(0.5 0.130 190)",
+          "oklch(0.62 0.130 190)",
+          "oklch(0.74 0.130 190)",
+          "oklch(0.85 0.104 190)",
+          "oklch(0.95 0.059 190)"
+        ]
+      },
+      "ember-bg": {
+        "role": "neutral",
+        "displayName": "Ember Desk",
+        "canonical": "#170d08",
+        "tonalRamp": [
+          "oklch(0.15 0.010 45)",
+          "oklch(0.26 0.014 45)",
+          "oklch(0.38 0.018 45)",
+          "oklch(0.5 0.018 45)",
+          "oklch(0.62 0.018 45)",
+          "oklch(0.74 0.018 45)",
+          "oklch(0.85 0.014 45)",
+          "oklch(0.95 0.008 45)"
+        ]
+      },
+      "ember-surface": {
+        "role": "neutral",
+        "displayName": "Ember Panel",
+        "canonical": "#22150f",
+        "tonalRamp": [
+          "oklch(0.15 0.014 45)",
+          "oklch(0.26 0.020 45)",
+          "oklch(0.38 0.025 45)",
+          "oklch(0.5 0.025 45)",
+          "oklch(0.62 0.025 45)",
+          "oklch(0.74 0.025 45)",
+          "oklch(0.85 0.020 45)",
+          "oklch(0.95 0.011 45)"
+        ]
+      },
+      "ember-accent": {
+        "role": "primary",
+        "displayName": "Ember Coral",
+        "canonical": "#fb8371",
+        "tonalRamp": [
+          "oklch(0.15 0.083 30)",
+          "oklch(0.26 0.120 30)",
+          "oklch(0.38 0.150 30)",
+          "oklch(0.5 0.150 30)",
+          "oklch(0.62 0.150 30)",
+          "oklch(0.74 0.150 30)",
+          "oklch(0.85 0.120 30)",
+          "oklch(0.95 0.068 30)"
+        ]
+      },
+      "paper-bg": {
+        "role": "neutral",
+        "displayName": "Paper Stock",
+        "canonical": "#f6efe3",
+        "tonalRamp": [
+          "oklch(0.15 0.011 85)",
+          "oklch(0.26 0.016 85)",
+          "oklch(0.38 0.020 85)",
+          "oklch(0.5 0.020 85)",
+          "oklch(0.62 0.020 85)",
+          "oklch(0.74 0.020 85)",
+          "oklch(0.85 0.016 85)",
+          "oklch(0.95 0.009 85)"
+        ]
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "Paper Panel",
+        "canonical": "#fdfaf4",
+        "tonalRamp": [
+          "oklch(0.15 0.004 85)",
+          "oklch(0.26 0.006 85)",
+          "oklch(0.38 0.008 85)",
+          "oklch(0.5 0.008 85)",
+          "oklch(0.62 0.008 85)",
+          "oklch(0.74 0.008 85)",
+          "oklch(0.85 0.006 85)",
+          "oklch(0.95 0.004 85)"
+        ]
+      },
+      "paper-accent": {
+        "role": "primary",
+        "displayName": "Paper Green",
+        "canonical": "#005129",
+        "tonalRamp": [
+          "oklch(0.15 0.055 155)",
+          "oklch(0.26 0.080 155)",
+          "oklch(0.38 0.100 155)",
+          "oklch(0.5 0.100 155)",
+          "oklch(0.62 0.100 155)",
+          "oklch(0.74 0.100 155)",
+          "oklch(0.85 0.080 155)",
+          "oklch(0.95 0.045 155)"
+        ]
+      },
+      "warn-amber": {
+        "role": "tertiary",
+        "displayName": "Ledger Amber",
+        "canonical": "#d9a13a",
+        "tonalRamp": [
+          "oklch(0.15 0.083 75)",
+          "oklch(0.26 0.120 75)",
+          "oklch(0.38 0.150 75)",
+          "oklch(0.5 0.150 75)",
+          "oklch(0.62 0.150 75)",
+          "oklch(0.74 0.150 75)",
+          "oklch(0.85 0.120 75)",
+          "oklch(0.95 0.068 75)"
+        ]
+      },
+      "danger-rose": {
+        "role": "tertiary",
+        "displayName": "Margin Rose",
+        "canonical": "#e06a5f",
+        "tonalRamp": [
+          "oklch(0.15 0.099 20)",
+          "oklch(0.26 0.144 20)",
+          "oklch(0.38 0.180 20)",
+          "oklch(0.5 0.180 20)",
+          "oklch(0.62 0.180 20)",
+          "oklch(0.74 0.180 20)",
+          "oklch(0.85 0.144 20)",
+          "oklch(0.95 0.081 20)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Month title only, Fraunces at optical size 72."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Week range, page-level section titles and dialog headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Routine names and in-section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and controls; inputs lock to 16px to prevent iOS zoom."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Margin labels, weekday headers, counters and keyboard hints."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Streak hero; mono figures use the same scale with tabular numerals."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating",
+        "value": "0 24px 64px oklch(0.04 0.012 255 / .55)",
+        "purpose": "The app sheet, dialogs, popovers, toasts and the mobile tab bar — nothing else."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(.2, .7, .2, 1)",
+        "purpose": "Default easing for state changes and sheet entrances."
+      },
+      {
+        "name": "fast",
+        "value": "120ms",
+        "purpose": "Hover and border state changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "700px"
+      },
+      {
+        "name": "compact",
+        "value": "980px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single main action of a view.",
+      "html": "<button class=\"ds-btn-primary\">Load starter schedule</button>",
+      "css": ".ds-btn-primary { background: var(--accent, #c2e233); color: var(--on-accent, #0a0e12); min-height: 40px; padding: 0 16px; border: 1px solid var(--accent, #c2e233); border-radius: 4px; font: 600 14px var(--font-body, system-ui); transition: filter .12s; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #c2e233); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral actions beside the primary one.",
+      "html": "<button class=\"ds-btn\">Today</button>",
+      "css": ".ds-btn { background: var(--surface-2, #1d232a); color: var(--tx, #efebe2); min-height: 40px; padding: 0 16px; border: 1px solid var(--line-2, #3a424b); border-radius: 4px; font: 500 14px var(--font-body, system-ui); transition: background .12s, border-color .12s; } .ds-btn:hover { background: var(--surface-3, #262d35); border-color: var(--line-ctl, #4d5660); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #c2e233); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stamp Chip",
+      "kind": "chip",
+      "describes": "A rubber-stamp label for counts, dates and state.",
+      "refersTo": "stamp-chip",
+      "html": "<span class=\"ds-chip\">BACKUP DUE</span>",
+      "css": ".ds-chip { display: inline-block; padding: 2px 8px; border-radius: 2px; border: 1px solid var(--line-2, #3a424b); background: var(--surface, #171c22); color: var(--tx2, #b2ada4); font: 500 11px var(--font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; } .ds-chip.warn { border-color: var(--warn, #d9a13a); color: var(--warn, #d9a13a); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Single-line field; 16px text prevents iOS zoom.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Task name\" />",
+      "css": ".ds-input { min-height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--line-ctl, #4d5660); background: var(--bg, #0a0e12); color: var(--tx, #efebe2); font: 400 16px var(--font-body, system-ui); } .ds-input:focus-visible { outline: 2px solid var(--accent, #c2e233); outline-offset: 2px; border-color: var(--accent, #c2e233); }"
+    },
+    {
+      "name": "Task Row",
+      "kind": "custom",
+      "description": "The signature control: one tap cycles open → done → excused.",
+      "html": "<button class=\"ds-row\" role=\"checkbox\" aria-checked=\"true\"><span class=\"ds-box\">✓</span><span class=\"ds-tm\">06:30</span><span class=\"ds-t\">Gym · Push</span></button>",
+      "css": ".ds-row { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 8px; text-align: left; border: 0; border-bottom: 1px solid var(--line, #2b323a); background: none; color: var(--tx, #efebe2); font: 400 14px var(--font-body, system-ui); } .ds-row:hover { background: var(--surface, #171c22); } .ds-row:focus-visible { outline: 2px solid var(--accent, #c2e233); outline-offset: 2px; } .ds-box { width: 20px; height: 20px; border-radius: 2px; display: grid; place-items: center; background: var(--accent, #c2e233); border: 1.5px solid var(--accent, #c2e233); color: var(--on-accent, #0a0e12); font: 700 12px var(--font-mono, monospace); } .ds-tm { font: 500 12px var(--font-mono, monospace); color: var(--tx2, #b2ada4); } .ds-t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx2, #b2ada4); text-decoration: line-through; text-decoration-thickness: 1px; }"
+    },
+    {
+      "name": "Month Cell",
+      "kind": "custom",
+      "description": "Ruled calendar cell with stamped date, task lines and a completed-share ink bar.",
+      "html": "<button class=\"ds-cell\"><span class=\"ds-d\">5</span><span class=\"ds-task\"><i></i><b>06:30</b> Gym · Push</span><span class=\"ds-ink\"></span></button>",
+      "css": ".ds-cell { position: relative; overflow: hidden; width: 160px; min-height: 120px; padding: 8px; display: flex; flex-direction: column; gap: 8px; border: 0; border-radius: 0; background: var(--bg, #0a0e12); color: var(--tx, #efebe2); text-align: left; font: 400 11px var(--font-body, system-ui); } .ds-cell:hover { background: var(--surface, #171c22); } .ds-d { width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 2px; background: var(--accent, #c2e233); color: var(--on-accent, #0a0e12); font: 600 17px var(--font-display, Georgia); } .ds-task { display: grid; grid-template-columns: 3px 1fr; gap: 5px; align-items: center; color: var(--tx2, #b2ada4); } .ds-task i { width: 3px; height: 3px; background: var(--line-2, #3a424b); } .ds-task b { font: 500 11px var(--font-mono, monospace); margin-right: 3px; } .ds-ink { position: absolute; left: 0; bottom: 0; height: 3px; width: 80%; background: var(--accent, #c2e233); }"
+    },
+    {
+      "name": "Streak Figure",
+      "kind": "custom",
+      "description": "The hero statistic: accent serif figure over a mono margin label.",
+      "html": "<div class=\"ds-streak\"><span class=\"ds-k\">STREAK</span><div class=\"ds-fig\"><b>13</b><span>DAYS</span></div></div>",
+      "css": ".ds-streak { display: grid; gap: 4px; padding: 16px 12px; border-block: 1px solid var(--line, #2b323a); } .ds-k { font: 500 11px var(--font-mono, monospace); letter-spacing: .12em; color: var(--tx2, #b2ada4); } .ds-fig { display: flex; align-items: baseline; gap: 8px; color: var(--accent, #c2e233); } .ds-fig b { font: 600 80px/.95 var(--font-display, Georgia); font-variant-numeric: tabular-nums; letter-spacing: -.03em; } .ds-fig span { font: 500 12px var(--font-mono, monospace); letter-spacing: .08em; color: var(--tx2, #b2ada4); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Training Ledger",
+    "overview": "A planner kept like a training log: a ruled sheet pinned to a desk, dates stamped into the margin, completed work inked in rather than decorated. The background image is the table; the app itself is the paper on it — opaque, square-cornered, and shadowed only enough to sit above the wood. There are no cards floating on the page, only ruled sections separated by hairlines.\n\nThe voice is printed, not glossy. Fraunces sets dates and figures like a ledger heading, Bricolage Grotesque carries the readable prose, and JetBrains Mono makes every time, count, percentage and timer a tabular entry. Colour is ink first: one accent per palette, used for what is alive or actionable, plus a small family of routine inks that belong to the content, not the chrome.\n\nThe same skeleton serves four skins. Ink, Aurora, Ember and Paper swap OKLCH custom properties only; layout, type ramp, radii and motion never change. Half-finished states are drawn with dashes, never with a second hue.",
+    "keyCharacteristics": [
+      "Opaque sheet on a photographic desk; square corners and ink underlines instead of floating cards.",
+      "Serif figures, grotesque prose, monospaced data.",
+      "One accent per palette, under a tenth of the surface; routine colours are data, not decoration.",
+      "Ruled tables and stamped dates; dashed lines mean provisional, solid means recorded.",
+      "Dense but calm: the month grid is the densest object, everything else breathes."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "A screen has one accent hue. It marks what is alive or actionable and stays under roughly a tenth of the pixels. Routine colours (--ac) are content: they may appear on task marks and progress bars, never on navigation or buttons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-Not-Glow Rule",
+        "body": "State is shown with a marker: a 3px ink bar under a date, a solid fraction bar, a dashed rule, a stamped numeral. No glows, no colour gradients for emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Every number that can change in place — times, counts, percentages, heatmap levels, the focus timer — uses the mono font with tabular-nums. It must not shift width as it updates.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two-Voice Rule",
+        "body": "Fraunces is reserved for dates, page-level headings and hero figures. UI labels and body copy are always Bricolage; data is always JetBrains Mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Rows, sections, tables and inputs are flat at rest. If a surface has a shadow, it is because it floats above the page.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Opaque-Sheet Rule",
+        "body": "No backdrop blur, no translucent panels, no glass. A photograph behind the app is seen only in the margin and through the dim setting.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do swap palettes through CSS custom properties only; never hardcode a palette colour in a component.",
+      "Do use the mono font with tabular-nums for every number that updates.",
+      "Do keep one accent per screen and reserve it for action and \"alive\" state.",
+      "Do use dashed rules for provisional or excused data and solid rules for recorded data.",
+      "Do keep the sheet opaque and let the background image live in the margin.",
+      "Do respect prefers-reduced-motion and keep focus outlines at 2px accent."
+    ],
+    "donts": [
+      "Don't add drop shadows to rows, sections or tables; shadows are only for floating layers.",
+      "Don't introduce a second accent hue for decoration.",
+      "Don't add backdrop blur, glass panels, radial glows, grain or vignettes.",
+      "Don't use pill radii for buttons, chips or cards; corners stay at 2–10px.",
+      "Don't shrink touch targets below 44px on mobile.",
+      "Don't rely on colour alone for state; pair it with a dash, mark, icon or text."
+    ]
+  }
+}

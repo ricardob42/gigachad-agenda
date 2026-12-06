@@ -1,0 +1,6 @@
+# Not needed to build or serve the app on Vercel.
+test/
+DESIGN.md
+PRODUCT.md
+README.md
+.impeccable/

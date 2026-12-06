@@ -57,7 +57,7 @@
         {/if}
 
         <ul class="wl">
-          {#if !x.st.t.length}<li class="empty">{x.fut ? 'Nothing scheduled.' : 'No tasks recorded.'}</li>{/if}
+          {#if !x.st.t.length}<li class="empty">{x.fut ? 'Nothing scheduled.' : 'Nothing recorded.'}</li>{/if}
           {#each x.st.t as t (t.id)}
             <li>
               <button
@@ -69,6 +69,7 @@
                 <span class="box">
                   {#if t.state === 'done'}<Icon name="check" size={14} stroke={3} />{:else if t.state === 'excused'}<Icon name="rest" size={12} stroke={2.4} />{/if}
                 </span>
+                <i class="ac" aria-hidden="true"></i>
                 <span class="tm">{t.time}</span>
                 <span class="t">{t.title}</span>
               </button>
@@ -83,49 +84,59 @@
 </div>
 
 <style>
-  h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.1; font-weight: 600; font-variation-settings: 'opsz' 72; }
-  .wgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); align-items: start; }
-  .wcard {
-    display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); min-width: 0;
-    border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface);
+  h1 { font-size: var(--fs-h1); line-height: 1.05; font-weight: 600; font-variation-settings: 'opsz' 72; }
+  .wgrid {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); align-items: stretch;
   }
-  .wcard.today { border-color: var(--tx); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tx) 10%, transparent); }
-  .dnd .wcard { border-style: dashed; }
-  .wcard.over { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
-  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  .wcard {
+    position: relative; display: flex; flex-direction: column; gap: var(--sp-2);
+    padding: var(--sp-3); min-width: 0; background: var(--bg);
+  }
+  .wcard.today { background: var(--panel); }
+  .wcard.today::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
+  .wcard.over { outline: 2px dashed var(--accent); outline-offset: -2px; }
   .whint { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--tx2); }
   .wtop { display: flex; align-items: center; gap: var(--sp-1); }
   .wh { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: var(--sp-2); min-height: 36px; padding: 0; border: 0; background: none; text-align: left; }
-  .dn { font: 600 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .dn { font: 600 28px/1 var(--font-display); font-variant-numeric: tabular-nums; }
   .today .dn { color: var(--accent); }
-  .dw { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tx2); }
-  .ct { margin-left: auto; font: 500 12px var(--font-mono); color: var(--tx2); }
-  .pen { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); align-self: center; }
+  .dw { font: 500 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tx2); }
+  .ct { margin-left: auto; font: 500 11px var(--font-mono); color: var(--tx2); }
+  .pen { width: 4px; height: 4px; background: var(--warn); align-self: center; }
   .wcopy { width: 36px; height: 36px; }
   @media (hover: hover) { .wcopy { opacity: 0; } .wcard:hover .wcopy, .wcopy:focus-visible, .wcopy[aria-expanded='true'] { opacity: 1; } }
-  .prog { height: 3px; border-radius: var(--r-xs); background: var(--surface-3); overflow: hidden; }
-  .prog i { display: block; height: 100%; background: var(--good); transition: width .4s var(--ease); }
-  .copy { display: grid; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-sm); background: var(--surface-2); font-size: 12px; color: var(--tx2); animation: in .2s both; }
-  .wl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
-  .wl .empty { font-size: 13px; }
-  .wrow { min-height: 36px; padding: 0 var(--sp-2); gap: var(--sp-2); font-size: 13px; }
+  .prog { height: 2px; background: var(--surface-3); overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--good); transition: width .3s var(--ease); }
+  .copy {
+    display: grid; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px dashed var(--line-2);
+    font-size: 12px; color: var(--tx2);
+  }
+  .wl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .wl .empty { font-size: 13px; padding: var(--sp-2) 0; }
+  .wrow { min-height: 40px; padding: 0 var(--sp-1); gap: var(--sp-2); font-size: 13px; }
   .wrow .tm { font-size: 11px; }
   .wrow[draggable='true'] { cursor: grab; }
-  .wrow[class*='a-'], .wrow[class*='tg-'] { background: color-mix(in srgb, var(--ac) 14%, transparent); }
   .wcard.future .ct { opacity: .7; }
-  /* Seven day columns leave ~130px per row: give the title its own line. */
   @media (min-width: 981px) {
     .wrow {
-      display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'box time' 'title title';
-      align-items: center; column-gap: var(--sp-2); row-gap: 2px; min-height: 48px; padding: var(--sp-1) var(--sp-2);
+      display: grid; grid-template-columns: 20px 4px minmax(0, 1fr);
+      grid-template-areas: 'box ac time' 'box ac title';
+      align-items: center; column-gap: 6px; row-gap: 1px; min-height: 44px; padding: var(--sp-1);
     }
-    .wrow .box { grid-area: box; }
-    .wrow .tm { grid-area: time; justify-self: end; }
+    .wrow .box { grid-area: box; align-self: center; }
+    .wrow .ac { grid-area: ac; align-self: center; }
+    .wrow .tm { grid-area: time; justify-self: start; }
     .wrow .t {
-      grid-area: title; white-space: normal; overflow-wrap: anywhere; line-height: 1.3;
+      grid-area: title; white-space: normal; overflow-wrap: anywhere; line-height: 1.25;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     }
   }
   @media (max-width: 980px) { .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 700px) { .wgrid { grid-template-columns: 1fr; } .wrow, .wh, .wcopy { min-height: 44px; } .wcopy { width: 44px; } }
+  @media (min-width: 701px) and (max-width: 980px) { .wgrid::after { content: ''; background: var(--bg); } }
+  @media (max-width: 700px) {
+    .wgrid { grid-template-columns: 1fr; }
+    .wrow, .wh, .wcopy { min-height: 44px; }
+    .wcopy { width: 44px; }
+  }
 </style>
