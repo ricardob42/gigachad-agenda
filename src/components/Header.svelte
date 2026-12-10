@@ -35,9 +35,15 @@
   .top {
     position: sticky; top: 0; z-index: 5;
     display: flex; align-items: center; gap: var(--sp-3);
-    padding: var(--sp-3) 0;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
+    margin: 0 calc(var(--gutter) * -1); padding: var(--sp-3) var(--gutter);
+    /* Contrast: --mat-regular (not ultrathin) so the 11px --tx2 .slabel and .atrisk stay legible over scrolled content; labels stay --tx2 to preserve hierarchy vs brand/streak value. */
+    background: var(--mat-regular);
+    border-bottom: var(--glass-edge);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    box-shadow: var(--spec-inset);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .top { -webkit-backdrop-filter: var(--glass-regular); backdrop-filter: var(--glass-regular); }
   }
   .brand {
     font: 600 22px/1 var(--font-display); font-variation-settings: 'opsz' 72;
@@ -56,11 +62,15 @@
   .bdue i { display: block; width: 8px; height: 8px; background: var(--warn); border-radius: var(--r-xs); }
   .cmdk {
     display: inline-flex; align-items: center; gap: var(--sp-2);
-    min-height: 40px; padding: 0 var(--sp-2); border-radius: var(--r-sm);
-    border: 1px solid var(--line); background: none; color: var(--tx2);
-    transition: border-color .12s, color .12s, background .12s;
+    min-height: 40px; padding: 0 var(--sp-3); border-radius: var(--r-pill);
+    border: 1px solid var(--line); background: var(--mat-clear); color: var(--tx2);
+    box-shadow: var(--spec-inset);
+    transition: border-color var(--dur-out) var(--ease), color var(--dur-out) var(--ease), background var(--dur-out) var(--ease), transform var(--dur-press) var(--spring-out);
   }
-  .cmdk:hover { border-color: var(--line-2); background: var(--surface); color: var(--tx); }
+  @media (hover: hover) {
+    .cmdk:hover { border-color: var(--line-2); background: var(--surface); color: var(--tx); }
+  }
+  .cmdk:active { transform: scale(.97); }
   .cmdk kbd { border: 0; background: none; padding: 0; color: inherit; }
   @media (max-width: 700px) {
     .brand { font-size: var(--fs-h2); }

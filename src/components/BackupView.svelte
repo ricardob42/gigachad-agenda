@@ -53,7 +53,7 @@
   .nudge {
     display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
     margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4);
-    border-block: 1px solid var(--warn); background: var(--surface);
+    border: var(--glass-edge); border-radius: var(--r-md); background: var(--mat-regular);
   }
   .nudge :global(svg) { color: var(--warn); flex: none; }
   .nt { flex: 1; min-width: 200px; } .nt b { display: block; font-weight: 600; } .nt span { color: var(--tx2); font-size: 13px; }

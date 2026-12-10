@@ -91,9 +91,9 @@
   }
   .wcard {
     position: relative; display: flex; flex-direction: column; gap: var(--sp-2);
-    padding: var(--sp-3); min-width: 0; background: var(--bg);
+    padding: var(--sp-3); min-width: 0; background: var(--mat-regular);
   }
-  .wcard.today { background: var(--panel); }
+  .wcard.today { background: var(--mat-regular); }
   .wcard.today::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
   .wcard.over { outline: 2px dashed var(--accent); outline-offset: -2px; }
   .whint { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--tx2); }
@@ -106,7 +106,7 @@
   .pen { width: 4px; height: 4px; background: var(--warn); align-self: center; }
   .wcopy { width: 36px; height: 36px; }
   @media (hover: hover) { .wcopy { opacity: 0; } .wcard:hover .wcopy, .wcopy:focus-visible, .wcopy[aria-expanded='true'] { opacity: 1; } }
-  .prog { height: 2px; background: var(--surface-3); overflow: hidden; }
+  .prog { height: 2px; background: color-mix(in oklch, var(--surface-3) 55%, transparent); overflow: hidden; }
   .prog i { display: block; height: 100%; background: var(--good); transition: width .3s var(--ease); }
   .copy {
     display: grid; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px dashed var(--line-2);
@@ -133,7 +133,7 @@
     }
   }
   @media (max-width: 980px) { .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 701px) and (max-width: 980px) { .wgrid::after { content: ''; background: var(--bg); } }
+  @media (min-width: 701px) and (max-width: 980px) { .wgrid::after { content: ''; background: var(--mat-regular); } }
   @media (max-width: 700px) {
     .wgrid { grid-template-columns: 1fr; }
     .wrow, .wh, .wcopy { min-height: 44px; }

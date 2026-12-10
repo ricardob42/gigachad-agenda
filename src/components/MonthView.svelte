@@ -167,8 +167,11 @@
 
   .pop {
     position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; min-width: 240px; padding: var(--sp-3);
-    border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--panel);
-    box-shadow: var(--shadow);
+    border-radius: var(--r-xl); border: var(--glass-edge); background: var(--mat-thick);
+    box-shadow: var(--glass-shadow);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .pop { -webkit-backdrop-filter: var(--glass-thick); backdrop-filter: var(--glass-thick); }
   }
   .ys { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-2); font-weight: 600; }
   .mg { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-1); }
@@ -183,7 +186,7 @@
   .cal { border: 1px solid var(--line); background: var(--line); display: flex; flex-direction: column; gap: 1px; }
   .dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); }
   .dow span {
-    padding: var(--sp-2) var(--sp-1); background: var(--surface);
+    padding: var(--sp-2) var(--sp-1); background: color-mix(in oklch, var(--surface) 66%, transparent);
     font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
     color: var(--tx2); text-align: center;
   }
@@ -192,11 +195,14 @@
   .cell {
     position: relative; overflow: hidden; min-height: 120px; padding: var(--sp-2);
     text-align: left; display: flex; flex-direction: column; gap: var(--sp-1);
-    border: 0; border-radius: 0; background: var(--bg); color: var(--tx);
+    border: 0; border-radius: 0; background: color-mix(in oklch, var(--bg) 66%, transparent); color: var(--tx);
     transition: background .12s;
   }
-  .cell:hover { background: var(--surface); }
-  .cell.out { background: color-mix(in oklch, var(--bg) 72%, var(--surface-3)); }
+  .cell:hover { background: color-mix(in oklch, var(--surface) 66%, transparent); }
+  /* overflow:hidden + 1px grid gap would clip/cover the default outward
+     :focus-visible ring (2px + 2px offset); pull it inside the cell instead. */
+  .cell:focus-visible { outline-offset: -2px; }
+  .cell.out { background: color-mix(in oklch, var(--bg) 46%, var(--surface-3) 20%); }
   .cell.out .d { opacity: .5; }
   .cell.out .tasks, .cell.out .more, .cell.out .restlbl, .cell.out .pen, .cell.out .ink { display: none; }
   .cell.today::before {

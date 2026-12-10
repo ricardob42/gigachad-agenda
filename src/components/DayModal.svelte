@@ -117,13 +117,16 @@
 </div>
 
 <style>
-  .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); background: var(--scrim); }
+  .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: var(--sp-4); background: var(--scrim-glass); }
   .dlg {
     width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); overflow: auto; padding: var(--sp-5);
-    border-radius: var(--r-lg); border: 1px solid var(--line-2); background: var(--panel);
-    box-shadow: var(--shadow); animation: up .3s var(--ease);
+    border-radius: var(--r-xl); border: var(--glass-edge); background: var(--mat-thick);
+    box-shadow: var(--spec-inset), var(--glass-shadow); animation: up var(--dur-in) var(--spring-soft);
   }
-  @keyframes up { from { opacity: 0; transform: translateY(12px); } }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dlg { -webkit-backdrop-filter: var(--glass-thick); backdrop-filter: var(--glass-thick); }
+  }
+  @keyframes up { from { opacity: 0; transform: translateY(10px) scale(.98); } }
   .mh { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
   .head { display: grid; gap: var(--sp-1); }
   h2 { font-family: var(--font-display); font-size: 30px; line-height: 1.05; font-variation-settings: 'opsz' 72; }
@@ -140,13 +143,16 @@
   .mv input { flex: 1; min-width: 0; }
   .addf { display: flex; gap: var(--sp-2); padding: var(--sp-3) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-4); }
   .addf input[type='text'] { flex: 1; min-width: 0; }
+  .addf input, .mv input, textarea { background: var(--mat-clear); }
+  textarea { border-radius: var(--r-sm); }
   .nh { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: var(--sp-2); }
   .nh span { color: var(--tx2); } .nh span.hi { color: var(--warn); }
   .mf { display: flex; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
   @media (max-width: 700px) {
     .ov { align-items: flex-end; padding: 0; }
     h2 small { display: block; margin: var(--sp-1) 0 0; }
-    .dlg { max-width: none; max-height: 92dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); animation: sheet .35s var(--ease); }
+    .dlg { position: relative; max-width: none; max-height: 92dvh; border-radius: var(--r-xl) var(--r-xl) 0 0; border-bottom: 0; padding-top: calc(var(--sp-5) + var(--sp-3)); padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); animation: sheet .35s var(--ease); }
+    .dlg::before { content: ''; position: absolute; top: var(--sp-2); left: 50%; translate: -50% 0; width: var(--sp-7); height: 5px; border-radius: var(--r-pill); background: var(--line-ctl); }
     @keyframes sheet { from { transform: translateY(100%); } }
   }
 </style>
