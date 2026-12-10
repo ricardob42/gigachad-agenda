@@ -17,14 +17,17 @@
 </div>
 
 <style>
-  .ov { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--sp-4); background: var(--scrim); }
+  .ov { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--sp-4); background: var(--scrim-glass); }
   .dlg {
     width: 100%; max-width: 400px; padding: var(--sp-5);
-    border-radius: var(--r-lg); border: 1px solid var(--line-2); background: var(--panel);
-    box-shadow: var(--shadow); animation: up .3s var(--ease);
+    border-radius: var(--r-xl); border: var(--glass-edge); background: var(--mat-thick);
+    box-shadow: var(--spec-inset), var(--glass-shadow); animation: up var(--dur-in) var(--spring-soft);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dlg { -webkit-backdrop-filter: var(--glass-thick); backdrop-filter: var(--glass-thick); }
   }
   h2 { font-family: var(--font-display); font-size: 26px; line-height: 1.1; margin-top: var(--sp-2); font-variation-settings: 'opsz' 72; }
   .empty { margin-top: var(--sp-2); }
   .acts { justify-content: flex-end; margin-top: var(--sp-5); }
-  @keyframes up { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes up { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 </style>

@@ -63,7 +63,7 @@
       <input type="range" min="0" max="60" step="2" value={app.prefs.dim} disabled={!hasBg} aria-label="Image dimming" oninput={(e) => setDim(+e.currentTarget.value)} />
       <span class="mono">{app.prefs.dim}%</span>
     </div>
-    <p class="empty">{hasBg ? 'How strongly the background image shows around the sheet.' : 'Choose a background image to adjust this.'}</p>
+    <p class="empty">{hasBg ? 'How strongly the background image shows through the glass behind the sheet.' : 'Choose a background image to adjust this.'}</p>
   </section>
 
   {#if !app.bg.available}<p class="empty warn" role="status">Cache Storage is unavailable in this browser. Backgrounds cannot be saved here, but the app keeps working.</p>{/if}
@@ -81,7 +81,7 @@
   }
   .theme:hover { border-bottom-color: var(--line-2); }
   .theme[aria-checked='true'] { border-bottom-color: var(--accent); }
-  .strip { height: 56px; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: var(--sp-2); border: 1px solid var(--line); }
+  .strip { height: 56px; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-sm); }
   .strip i { display: block; height: 8px; }
   .strip .p { width: 72%; }
   .strip .a { width: 34%; height: 6px; }
@@ -91,7 +91,7 @@
   .plate-head { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
   .plate-head h2 { font-size: var(--fs-body); }
   .prev {
-    aspect-ratio: 16 / 9; margin: var(--sp-3) 0; border: 1px solid var(--line);
+    aspect-ratio: 16 / 9; margin: var(--sp-3) 0; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
     background: var(--surface) center / cover no-repeat; display: grid; place-items: center; color: var(--tx2); font-size: 13px;
   }
   .prev.mobile { width: min(150px, 100%); aspect-ratio: 9 / 16; margin-inline: auto; }

@@ -134,7 +134,7 @@
   h1 { font-size: var(--fs-h1); }
   .hero {
     display: grid; grid-template-columns: 1.5fr repeat(3, 1fr);
-    border-block: 1px solid var(--line); margin-bottom: var(--sp-3);
+    border-block: 1px solid var(--line); margin-bottom: var(--sp-3); background: transparent;
   }
   .streak, .stat { padding: var(--sp-4) var(--sp-3); display: grid; align-content: start; gap: var(--sp-1); min-width: 0; }
   .streak { padding-left: 0; }
@@ -169,10 +169,10 @@
   .l7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-block: 1px solid var(--line); }
   .l7c { display: grid; gap: var(--sp-2); justify-items: center; padding: var(--sp-3) var(--sp-2); border-left: 1px solid var(--line); }
   .l7c:first-child { border-left: 0; }
-  .l7t { position: relative; width: 24px; height: 72px; border-bottom: 1px solid var(--line-2); background: var(--surface); overflow: hidden; }
+  .l7t { position: relative; width: 24px; height: 72px; border-bottom: 1px solid var(--line-2); background: color-mix(in oklch, var(--surface) 55%, transparent); overflow: hidden; }
   .l7t i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--good); transition: height .5s var(--ease); }
-  .l7t.rest { background: var(--surface); border-bottom-style: dashed; }
-  .l7t.rest::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, var(--surface) 0 5px, var(--surface-2) 5px 10px); }
+  .l7t.rest { background: color-mix(in oklch, var(--surface) 55%, transparent); border-bottom-style: dashed; }
+  .l7t.rest::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, color-mix(in oklch, var(--surface) 55%, transparent) 0 5px, color-mix(in oklch, var(--surface-2) 55%, transparent) 5px 10px); }
   .l7l { font: 500 11px var(--font-mono); color: var(--tx2); text-align: center; }
   .l7c.td .l7l { color: var(--tx); font-weight: 700; } .l7c.td .l7t { border-bottom-color: var(--accent); border-bottom-width: 2px; }
 
@@ -183,7 +183,7 @@
   .bname { font-weight: 500; overflow-wrap: anywhere; }
   .bm { font-size: 12px; color: var(--tx2); font-family: var(--font-mono); }
   .bp { display: grid; gap: var(--sp-1); font: 12px var(--font-mono); }
-  .mp { height: 4px; background: var(--surface-3); overflow: hidden; }
+  .mp { height: 4px; background: color-mix(in oklch, var(--surface-3) 55%, transparent); overflow: hidden; }
   .mp i { display: block; height: 100%; background: var(--ac, var(--good)); transition: width .5s var(--ease); }
   .ba { text-align: right; font-family: var(--font-mono); }
   @media (max-width: 980px) {

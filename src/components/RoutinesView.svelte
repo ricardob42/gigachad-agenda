@@ -180,7 +180,7 @@
   .lbl input { min-width: 140px; }
   .days { display: flex; gap: var(--sp-1); margin-top: var(--sp-3); }
   .dayb {
-    width: 40px; height: 40px; border-radius: var(--r-xs); border: 1px solid var(--line-ctl);
+    width: 40px; height: 40px; border-radius: var(--r-pill); border: 1px solid var(--line-ctl);
     background: var(--bg); font: 500 14px var(--font-mono); color: var(--tx2);
     transition: background .12s, color .12s, border-color .12s;
   }
@@ -188,10 +188,10 @@
   .dayb[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
   .sws { display: flex; gap: var(--sp-1); margin-top: var(--sp-3); flex-wrap: wrap; }
   .sw {
-    width: 40px; height: 40px; border-radius: var(--r-xs); border: 1px solid var(--line-ctl);
+    width: 40px; height: 40px; border-radius: var(--r-pill); border: 1px solid var(--line-ctl);
     background: var(--bg); display: grid; place-items: center; font: 600 12px var(--font-mono); color: var(--tx2);
   }
-  .sw i { width: 20px; height: 20px; background: var(--ac); }
+  .sw i { width: 20px; height: 20px; border-radius: var(--r-pill); background: var(--ac); }
   .sw[aria-checked='true'] { border: 2px solid var(--tx); color: var(--tx); }
   .fmsg { margin: var(--sp-3) 0 0; min-height: 1.2em; font-size: 13px; color: var(--tx2); }
   .fmsg.err { color: var(--danger); }
@@ -203,10 +203,13 @@
     padding: var(--sp-2) 0; border-bottom: 1px solid var(--line);
     transition: background .12s;
   }
-  .ri:hover { background: var(--surface); }
+  .ri:hover { background: var(--mat-clear); }
   .ri.arch { opacity: .72; border-bottom-style: dashed; }
-  .ri.editing { background: var(--surface); }
-  .ri.dragging { z-index: 3; background: var(--panel); border-bottom-color: var(--line-2); box-shadow: var(--shadow); }
+  .ri.editing { background: var(--mat-clear); }
+  .ri.dragging {
+    z-index: 3; background: var(--mat-thick); border: var(--glass-edge); border-radius: var(--r-md);
+    box-shadow: var(--glass-shadow); padding-inline: var(--sp-2);
+  }
   .ri.drop-before::before, .ri.drop-after::after {
     content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--accent);
   }

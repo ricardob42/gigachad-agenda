@@ -65,6 +65,7 @@
 <div class="bgimg" class:on={!!bgUrl} style:background-image={bgUrl ? `url("${bgUrl}")` : null} aria-hidden="true"></div>
 
 <div class="app">
+  <div class="sheetbg" aria-hidden="true"></div>
   <Header />
   <Tabs />
   <main>
@@ -95,10 +96,20 @@
   }
   .bgimg.on { opacity: var(--bg-image-opacity); }
   .ftoday {
-    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 12px); transform: translateX(-50%); z-index: 40;
-    min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-sm);
-    border: 1px solid var(--accent); background: var(--panel); color: var(--accent);
+    /* z-index 15: above page content, at the mobile dock's level (Tabs 15)
+       and below every overlay (DayModal 20, Focus/Fpill 30/35, palette 50,
+       confirm 70), so .ftoday never floats over an open sheet/dialog. */
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 12px); transform: translateX(-50%); z-index: 15;
+    min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pill);
+    border: 1px solid var(--accent); background: var(--mat-thick); color: var(--accent);
     font: 500 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
-    box-shadow: var(--shadow);
+    box-shadow: var(--glass-shadow-sm), var(--spec-inset);
+    animation: ftin var(--dur-in) var(--spring-out) both;
+    transition: transform var(--dur-press) var(--spring-out);
+  }
+  .ftoday:active { transform: translateX(-50%) scale(.97); }
+  @keyframes ftin { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.98); } }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ftoday { -webkit-backdrop-filter: var(--glass-thick); backdrop-filter: var(--glass-thick); }
   }
 </style>
