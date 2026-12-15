@@ -183,27 +183,39 @@
   .pi:disabled { opacity: .4; cursor: default; }
   .pi[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 
-  .cal { border: 1px solid var(--line); background: var(--line); display: flex; flex-direction: column; gap: 1px; }
-  .dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+  /* Grid rules are drawn on cell borders and the containers stay transparent,
+     so the translucent cell fills sit over the sheet (and its photo) instead
+     of an opaque --line plate. Solid `background` before each color-mix is the
+     fallback for browsers without color-mix. */
+  .cal { border: 1px solid var(--line); background: transparent; display: flex; flex-direction: column; gap: 0; }
+  .dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; background: transparent; }
   .dow span {
-    padding: var(--sp-2) var(--sp-1); background: color-mix(in oklch, var(--surface) 66%, transparent);
+    padding: var(--sp-2) var(--sp-1);
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--surface); background: color-mix(in oklch, var(--surface) 30%, transparent);
     font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
     color: var(--tx2); text-align: center;
   }
-  .hgrid { display: flex; flex-direction: column; gap: 1px; background: var(--line); }
-  .rw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+  .hgrid { display: flex; flex-direction: column; gap: 0; background: transparent; }
+  .rw { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; background: transparent; }
   .cell {
     position: relative; overflow: hidden; min-height: 120px; padding: var(--sp-2);
     text-align: left; display: flex; flex-direction: column; gap: var(--sp-1);
-    border: 0; border-radius: 0; background: color-mix(in oklch, var(--bg) 66%, transparent); color: var(--tx);
+    border: 0; border-radius: 0;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--bg); background: color-mix(in oklch, var(--bg) 30%, transparent); color: var(--tx);
     transition: background .12s;
   }
-  .cell:hover { background: color-mix(in oklch, var(--surface) 66%, transparent); }
-  /* overflow:hidden + 1px grid gap would clip/cover the default outward
-     :focus-visible ring (2px + 2px offset); pull it inside the cell instead. */
-  .cell:focus-visible { outline-offset: -2px; }
-  .cell.out { background: color-mix(in oklch, var(--bg) 46%, var(--surface-3) 20%); }
-  .cell.out .d { opacity: .5; }
+  /* Outer grid edges are covered by .cal's border — strip the doubled rules. */
+  .dow span:last-child, .cell:last-child { border-right: 0; }
+  .rw:last-child .cell { border-bottom: 0; }
+  .cell:hover { background: var(--surface); background: color-mix(in oklch, var(--surface) 66%, transparent); }
+  /* overflow:hidden would clip/cover the default outward :focus-visible ring
+     (2px + 2px offset), and the 1px cell borders sit at the edge; pull the
+     ring inside so it clears both. */
+  .cell:focus-visible { outline-offset: -3px; }
+  .cell.out { background: var(--surface-3); background: color-mix(in oklch, var(--surface-3) 20%, transparent); }
+  .cell.out .d { opacity: .65; }
   .cell.out .tasks, .cell.out .more, .cell.out .restlbl, .cell.out .pen, .cell.out .ink { display: none; }
   .cell.today::before {
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent);

@@ -45,7 +45,7 @@
   --gutter: clamp(16px, 3vw, 32px);
   --measure: 68ch;
   --nav-h: 0px;
-  --bg-image-opacity: .26;
+  --bg-image-opacity: .74;
 
   /* Palette: Ink (default) */
   color-scheme: dark;
@@ -139,6 +139,21 @@
   }
 }
 
+/* Sheet stack used only when a background image is set. Declared under a
+   color-mix-only guard so the photo also shows through the sheet when blur
+   is unavailable or disabled; without color-mix these tokens stay undefined
+   and .app.hasbg falls back to the solid --mat-regular sheet. */
+@supports (background: color-mix(in oklch, red, blue)) {
+  :root {
+    --mat-sheet-img: color-mix(in oklch, var(--panel) 64%, transparent);
+    --glass-veil-img: color-mix(in oklch, var(--desk) 48%, transparent);
+  }
+  [data-theme='paper'] {
+    --mat-sheet-img: color-mix(in oklch, var(--panel) 78%, transparent);
+    --glass-veil-img: color-mix(in oklch, var(--desk) 14%, transparent);
+  }
+}
+
 /* Routine accents are content, not chrome. Ids stay for backup compatibility. */
 .a-blue { --ac: oklch(0.72 0.14 255); --ac-ink: oklch(0.18 0.02 255); }
 .a-emerald { --ac: oklch(0.78 0.15 160); --ac-ink: oklch(0.18 0.02 160); }
@@ -190,6 +205,14 @@ p { margin: 0; }
     var(--mat-regular);
   border: var(--glass-edge);
   box-shadow: var(--spec-inset);
+}
+/* Background image set: the sheet keeps the photo visible but bounds it.
+   Worst case (uniform white image at full opacity on dark palettes, uniform
+   black on Paper) keeps --tx2 >= 5.0:1 and --tx >= 9.3:1. */
+.app.hasbg .sheetbg {
+  background:
+    linear-gradient(var(--glass-veil-img, var(--glass-veil)), var(--glass-veil-img, var(--glass-veil))),
+    var(--mat-sheet-img, var(--mat-regular));
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .sheetbg { -webkit-backdrop-filter: var(--glass-regular); backdrop-filter: var(--glass-regular); }
@@ -316,6 +339,10 @@ kbd {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
+  /* Deliberate exception (user-requested): the sheet-over-image tokens
+     (--mat-sheet-img / --glass-veil-img) are NOT forced solid here, so the
+     photo stays visible behind the sheet; contrast stays bounded by the veil
+     math (see DESIGN.md). Everything else stays solid. */
   :root, [data-theme] {
     --scrim: var(--bg);
     --scrim-glass: var(--scrim);

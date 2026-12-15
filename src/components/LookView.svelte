@@ -60,10 +60,10 @@
   <section class="sec">
     <h2 class="k">Dimming</h2>
     <div class="f dim">
-      <input type="range" min="0" max="60" step="2" value={app.prefs.dim} disabled={!hasBg} aria-label="Image dimming" oninput={(e) => setDim(+e.currentTarget.value)} />
+      <input type="range" min="0" max="60" step="1" value={app.prefs.dim} disabled={!hasBg} aria-label="Image dimming" oninput={(e) => setDim(+e.currentTarget.value)} />
       <span class="mono">{app.prefs.dim}%</span>
     </div>
-    <p class="empty">{hasBg ? 'How strongly the background image shows through the glass behind the sheet.' : 'Choose a background image to adjust this.'}</p>
+    <p class="empty">{hasBg ? 'How much the background image is dimmed. It stays visible behind the sheet and around it.' : 'Choose a background image to adjust this.'}</p>
   </section>
 
   {#if !app.bg.available}<p class="empty warn" role="status">Cache Storage is unavailable in this browser. Backgrounds cannot be saved here, but the app keeps working.</p>{/if}
