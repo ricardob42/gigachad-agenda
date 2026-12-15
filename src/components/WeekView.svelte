@@ -86,14 +86,14 @@
 <style>
   h1 { font-size: var(--fs-h1); line-height: 1.05; font-weight: 600; font-variation-settings: 'opsz' 72; }
   .wgrid {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px;
-    background: var(--line); border: 1px solid var(--line); align-items: stretch;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0;
+    background: transparent; border: 1px solid var(--line); align-items: stretch;
   }
   .wcard {
     position: relative; display: flex; flex-direction: column; gap: var(--sp-2);
-    padding: var(--sp-3); min-width: 0; background: var(--mat-regular);
+    padding: var(--sp-3); min-width: 0; background: transparent;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   }
-  .wcard.today { background: var(--mat-regular); }
   .wcard.today::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
   .wcard.over { outline: 2px dashed var(--accent); outline-offset: -2px; }
   .whint { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--tx2); }
@@ -118,6 +118,10 @@
   .wrow .tm { font-size: 11px; }
   .wrow[draggable='true'] { cursor: grab; }
   .wcard.future .ct { opacity: .7; }
+  @media (width > 980px) {
+    .wcard { border-bottom: 0; }
+    .wcard:nth-child(7n) { border-right: 0; }
+  }
   @media (min-width: 981px) {
     .wrow {
       display: grid; grid-template-columns: 20px 4px minmax(0, 1fr);
@@ -132,9 +136,14 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     }
   }
+  @media (width <= 980px) {
+    .wcard:nth-child(2n) { border-right: 0; }
+    .wcard:last-child { border-bottom: 0; }
+  }
   @media (max-width: 980px) { .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 701px) and (max-width: 980px) { .wgrid::after { content: ''; background: var(--mat-regular); } }
+  @media (min-width: 701px) and (max-width: 980px) { .wgrid::after { content: ''; } }
   @media (max-width: 700px) {
+    .wcard { border-right: 0; }
     .wgrid { grid-template-columns: 1fr; }
     .wrow, .wh, .wcopy { min-height: 44px; }
     .wcopy { width: 44px; }

@@ -143,12 +143,16 @@
    color-mix-only guard so the photo also shows through the sheet when blur
    is unavailable or disabled; without color-mix these tokens stay undefined
    and .app.hasbg falls back to the solid --mat-regular sheet. */
-@supports (background: color-mix(in oklch, red, blue)) {
+@supports (background: color-mix(in oklch, red, blue)) and (background: color-mix(in oklab, red, blue)) {
   :root {
+    /* Hover de celda del mes; base transparente. `in oklab` evita el hue
+       powerless de croma baja (bug Chromium 565837690). */
+    --mat-cell-hover: color-mix(in oklab, var(--surface) 28%, transparent);
     --mat-sheet-img: color-mix(in oklch, var(--panel) 64%, transparent);
     --glass-veil-img: color-mix(in oklch, var(--desk) 48%, transparent);
   }
   [data-theme='paper'] {
+    --mat-cell-hover: color-mix(in oklab, var(--surface-2) 34%, transparent);
     --mat-sheet-img: color-mix(in oklch, var(--panel) 78%, transparent);
     --glass-veil-img: color-mix(in oklch, var(--desk) 14%, transparent);
   }
@@ -348,6 +352,7 @@ kbd {
     --scrim-glass: var(--scrim);
     --mat-ultrathin: var(--bg); --mat-clear: var(--surface-2);
     --mat-regular: var(--panel); --mat-thick: var(--panel);
+    --mat-cell-hover: var(--surface);
     --glass-ultrathin: none; --glass-clear: none;
     --glass-regular: none; --glass-thick: none; --glass-scrim: none;
     --glass-veil: transparent;
