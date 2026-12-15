@@ -22,7 +22,7 @@
   $effect(() => {
     const t = THEMES.find((x) => x.id === app.prefs.theme) || THEMES[0];
     document.documentElement.dataset.theme = t.id;
-    document.documentElement.style.setProperty('--bg-image-opacity', String(app.prefs.dim / 100));
+    document.documentElement.style.setProperty('--bg-image-opacity', String(1 - app.prefs.dim / 100));
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.color);
   });
   $effect(() => { document.body.style.overflow = overlay ? 'hidden' : ''; });
@@ -64,7 +64,7 @@
 
 <div class="bgimg" class:on={!!bgUrl} style:background-image={bgUrl ? `url("${bgUrl}")` : null} aria-hidden="true"></div>
 
-<div class="app">
+<div class="app" class:hasbg={!!bgUrl}>
   <div class="sheetbg" aria-hidden="true"></div>
   <Header />
   <Tabs />
