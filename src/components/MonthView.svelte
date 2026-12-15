@@ -183,16 +183,14 @@
   .pi:disabled { opacity: .4; cursor: default; }
   .pi[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 
-  /* Grid rules are drawn on cell borders and the containers stay transparent,
-     so the translucent cell fills sit over the sheet (and its photo) instead
-     of an opaque --line plate. Solid `background` before each color-mix is the
-     fallback for browsers without color-mix. */
+  /* Sin rellenos de celda: la rejilla son reglas de 1px sobre contenedores
+     transparentes y el texto hereda el stack de la sheet (foto incluida). */
   .cal { border: 1px solid var(--line); background: transparent; display: flex; flex-direction: column; gap: 0; }
   .dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; background: transparent; }
   .dow span {
     padding: var(--sp-2) var(--sp-1);
     border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    background: var(--surface); background: color-mix(in oklch, var(--surface) 30%, transparent);
+    background: transparent;
     font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
     color: var(--tx2); text-align: center;
   }
@@ -203,18 +201,19 @@
     text-align: left; display: flex; flex-direction: column; gap: var(--sp-1);
     border: 0; border-radius: 0;
     border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    background: var(--bg); background: color-mix(in oklch, var(--bg) 30%, transparent); color: var(--tx);
-    transition: background .12s;
+    background: transparent; color: var(--tx);
+    transition: background .12s, border-color .12s;
   }
   /* Outer grid edges are covered by .cal's border — strip the doubled rules. */
   .dow span:last-child, .cell:last-child { border-right: 0; }
   .rw:last-child .cell { border-bottom: 0; }
-  .cell:hover { background: var(--surface); background: color-mix(in oklch, var(--surface) 66%, transparent); }
   /* overflow:hidden would clip/cover the default outward :focus-visible ring
      (2px + 2px offset), and the 1px cell borders sit at the edge; pull the
      ring inside so it clears both. */
   .cell:focus-visible { outline-offset: -3px; }
-  .cell.out { background: var(--surface-3); background: color-mix(in oklch, var(--surface-3) 20%, transparent); }
+  @media (hover: hover) {
+    .cell:hover { background: var(--mat-cell-hover, var(--surface)); border-color: var(--line-2); }
+  }
   .cell.out .d { opacity: .65; }
   .cell.out .tasks, .cell.out .more, .cell.out .restlbl, .cell.out .pen, .cell.out .ink { display: none; }
   .cell.today::before {
