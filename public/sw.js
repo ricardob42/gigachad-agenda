@@ -22,10 +22,23 @@ self.addEventListener('activate', (e) => {
 });
 
 // Web Share Target: a shared backup .json arrives as a POST to "/".
+// Only a same-origin share navigation may reach the inbox: the body is parsed
+// (and therefore buffered) only after the size checks pass.
+const SHARE_MAX = 5242880;       // backup limit, matches BACKUP_MAX in src/lib/logic.js
+const SHARE_OVERHEAD = 262144;   // multipart framing allowance on top of the file itself
+
 async function receiveShare(req) {
+  if (req.mode !== 'navigate') return Response.redirect('/?shared=error', 303);
+  const type = req.headers.get('content-type') || '';
+  if (!/^multipart\/form-data/i.test(type)) return Response.redirect('/?shared=error', 303);
+  // 'none' = the OS share sheet; anything else is a cross-site form posting at us.
+  const site = req.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin' && site !== 'none') return Response.redirect('/?shared=error', 303);
+  const len = Number(req.headers.get('content-length'));
+  if (Number.isFinite(len) && len > SHARE_MAX + SHARE_OVERHEAD) return Response.redirect('/?shared=error', 303);
   try {
     const f = (await req.formData()).get('backup');
-    if (!f || typeof f === 'string' || f.size > 5242880) return Response.redirect('/?shared=error', 303);
+    if (!f || typeof f === 'string' || f.size > SHARE_MAX) return Response.redirect('/?shared=error', 303);
     const inbox = await caches.open(SHARE_INBOX);
     await inbox.put(SHARE_PATH, new Response(await f.text(), { headers: { 'Content-Type': 'application/json' } }));
     return Response.redirect('/?shared=1', 303);

@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import { app } from '../lib/store.svelte.js';
-  import { MON, MS, DW, addD, weekStart, dayRatio, heatLevel, streaks, streakLit, monthTotals, allTime, breakdown, freqLabel, dayStat } from '../lib/logic.js';
+  import { MON, MS, DW, addD, weekStart, heatLevel, streaks, streakLit, monthTotals, allTime, breakdown, freqLabel, dayStat } from '../lib/logic.js';
 
   const weeks = $derived(app.vw <= 700 ? 13 : 26);
 
@@ -14,9 +14,9 @@
       const first = Array.from({ length: 7 }, (_, r) => addD(sun, r)).find((d) => d.getDate() === 1);
       const label = c === 0 || first ? MS[(first || sun).getMonth()] : '';
       const cells = Array.from({ length: 7 }, (_, r) => {
-        const d = addD(sun, r), rt = dayRatio(app.data, d), up = d > app.today, lv = up ? -2 : heatLevel(rt.n, rt.t), rest = !up && !rt.t && dayStat(app.data, d).ex > 0;
-        if (!up && rt.t) { withT++; if (rt.n === rt.t) full++; }
-        const info = up ? 'upcoming' : rest ? 'rest day' : rt.t ? `${rt.n} of ${rt.t} done` : 'no tasks';
+        const d = addD(sun, r), up = d > app.today, st = up ? null : dayStat(app.data, d), lv = up ? -2 : heatLevel(st.n, st.active), rest = !up && !st.active && st.ex > 0;
+        if (!up && st.active) { withT++; if (st.n === st.active) full++; }
+        const info = up ? 'upcoming' : rest ? 'rest day' : st.active ? `${st.n} of ${st.active} done` : 'no tasks';
         return { cls: up ? 'up' : rest ? 'rest' : lv < 0 ? 'none' : 'lv' + lv, td: +d === +app.today, title: `${DW[d.getDay()].slice(0, 3)}, ${MS[d.getMonth()]} ${d.getDate()} — ${info}` };
       });
       return { label, cells };
@@ -34,7 +34,7 @@
     [`${pct}%`, 'Month completion', `${mt.n}/${mt.t} · ${MON[app.month.getMonth()]}`],
     [allTime(app.data).toLocaleString('en-US'), 'Tasks completed', 'all time'],
   ]);
-  const last7 = $derived(Array.from({ length: 7 }, (_, j) => { const d = addD(app.today, j - 6), rt = dayRatio(app.data, d); return { d, rt, rest: !rt.t && dayStat(app.data, d).ex > 0, td: j === 6 }; }));
+  const last7 = $derived(Array.from({ length: 7 }, (_, j) => { const d = addD(app.today, j - 6), st = dayStat(app.data, d), rt = { n: st.n, t: st.active }; return { d, rt, rest: !rt.t && st.ex > 0, td: j === 6 }; }));
   const rows = $derived(breakdown(app.data, app.today));
 
   // Roving focus: one tab stop for the heatmap, arrows move between days.
