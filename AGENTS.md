@@ -5,14 +5,14 @@
 - Deps: `@fontsource-variable/{fraunces,bricolage-grotesque,jetbrains-mono} ^5.0.0` (self-hosted, precached).
 - Scripts: `dev|build|preview` = Vite; `test` = `node --test test/*.test.js` (no runner/framework).
 - PWA offline: `public/sw.js` stamped at build by `precache()` in `vite.config.js` (target `es2022`); registered only in prod.
-- Deploy: Vercel static (`vercel.json`: build `vite build`, out `dist/`; immutable `/assets/`, no-cache `/sw.js`,`/manifest.json`).
+- Deploy: Vercel static (`vercel.json`: build `vite build`, out `dist/`; immutable `/assets/`, no-cache `/sw.js`,`/manifest.json`; global security headers: CSP + `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`).
 - No backend/network runtime; strict CSP in `index.html` (`default-src 'self'`).
 
 ## Key tree
 ```
 index.html            # CSP, theme bootstrap, /src/main.js entry
 vite.config.js        # svelte() + precache SW plugin
-vercel.json           # cache headers only
+vercel.json           # cache headers + global security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy)
 public/               # manifest.json (share_target), sw.js, icons, robots.txt
 src/main.js           # fonts, app.css, mount, init, SW register
 src/App.svelte        # shell: tabs/views, overlays, keyboard/swipe/history
@@ -36,6 +36,6 @@ DESIGN.md PRODUCT.md README.md  # design system / product+compat contract / run 
 - A11y: keyboard-complete, 2px accent `:focus-visible`, modal focus trap (`actions.js`), `prefers-reduced-motion/transparency`, ≥44px touch on ≤700px; breakpoints 700/980px.
 
 ## Status / pending
-- Git: branch `alpha` @ `c15ee65` "design: make the custom background image visible and legible" (from `main`@`5681e38` "merge testing"; earlier `9bc99cd` "design: modernize interface with Liquid Glass materials", also `testing`@`271febb`, `master`@`b185ab7`). Committed there: real dimming, sheet-over-image tokens, month grid rules, LookView/DESIGN.md sync, plus the uniform wallpaper transparency change — `src/app.css`, `src/components/MonthView.svelte`, `src/components/WeekView.svelte` (+ `DESIGN.md`): no fill on month headers/cells/`.cell.out` or week cards, 1px rules on transparent containers, and new `--mat-cell-hover` for month-cell hover only (cell base has no token; sheet-over-image stack stays the one exception). Logic/persistence/storage keys/backup format/CSP/print untouched, no new deps or CSS outside `app.css`/components; SW precache hash changes only because of the CSS.
-- Tests: `test/*.test.js` on `logic.js` (streaks, excused/rest, backups, palette parsing) — `npm test` 14/14 + `npm run build` green; run `npm test`.
-- Pending: none explicit — no TODO/FIXME in code, no roadmap/TODO section in README/PRODUCT/DESIGN. Do not invent any.
+- Git: branch `alpha` @ `c15ee65` "design: make the custom background image visible and legible". Fase 2 aplicada y verificada: `public/sw.js` (`receiveShare`: valida `req.mode === 'navigate'`, `Content-Type: multipart/form-data`, `Sec-Fetch-Site` ∈ {same-origin, none, ausente}, rechaza `Content-Length > 5.5 MB` antes de parsear; tope 5 MB; claves/share-target intactos), `vercel.json` (cabeceras de seguridad globales: CSP idéntica a la meta de `index.html` + `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`), `src/lib/logic.js` (`streaks` un pase por día; `breakdown` indexa `completions` en un solo pase; id `routine:a:b:<fecha>` atribuido solo a `a:b`, no doble bajo `a`), vistas (`MonthView`/`StatsView` `dayStat` una vez por día/celda, días futuros del heatmap sin calcular; `RoutinesView` mide rects una vez en `down()` no en cada `pointermove`), `src/lib/focus.svelte.js` (tick 250→500 ms), `src/lib/store.svelte.js` (conflicto entre pestañas: no sobrescribe `_conflict`, sufijo `-${stored}` si existe). Contratos duros sin cambios: claves localStorage, backup `version:1`, caché de fondos, share-target, CSP meta de `index.html`, tokens de `DESIGN.md`.
+- Tests: `test/*.test.js` (14 originales + 13 en `test/perf-refactor.test.js`) sobre `logic.js` — `npm test` 27/27 + `npm run build` OK (51.75 kB gzip JS); `git diff --check` limpio; review aprobado sin bloqueadores. No hay `tsc`/lint: verificación = `npm test` + `npm run build`.
+- Pending: medición de rendimiento en hardware objetivo (Intel HD 4600 / 8 GB / móviles 4 GB: cambio de mes, tab con fondo, foco corriendo). Presupuesto propuesto: sin tarea de main thread >100 ms. Si falla, bajar blur en `@media (max-width:700px)` en `src/app.css:333-334` y sincronizar `DESIGN.md:213-214`. Share target: confirmar `Sec-Fetch-Site: none` en el share real del SO.

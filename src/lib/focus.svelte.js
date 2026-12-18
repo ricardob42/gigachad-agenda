@@ -38,7 +38,9 @@ export function toggleFocus() {
   const now = Date.now();
   primeAudio();
   if (f.status === 'running') { fPause(f, now); stop(); }
-  else { fStart(f, now); if (!timer) timer = setInterval(tick, 250); }
+  // 500 ms keeps the visible countdown (whole seconds) and completion within half a second
+  // while halving the wakeups versus the old 250 ms cadence on low-end hardware.
+  else { fStart(f, now); if (!timer) timer = setInterval(tick, 500); }
   app.now = now;
 }
 export function resetFocus() {

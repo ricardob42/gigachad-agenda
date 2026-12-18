@@ -81,7 +81,13 @@ export function save() {
     const stored = Number(localStorage.getItem(REV_KEY)) || 0;
     if (stored > baseRev) {
       const prev = localStorage.getItem(KEY);
-      if (prev != null) { try { localStorage.setItem(KEY + '_conflict', prev); } catch { /* ignore */ } }
+      if (prev != null) {
+        try {
+          // Never overwrite an earlier conflict copy: name this one by the revision that collided.
+          const base = KEY + '_conflict';
+          localStorage.setItem(localStorage.getItem(base) == null ? base : `${base}-${stored}`, prev);
+        } catch { /* ignore */ }
+      }
       toast('Another tab changed your data. Its version was kept in a conflict copy.', 'info');
     }
     localStorage.setItem(KEY, JSON.stringify(app.data));

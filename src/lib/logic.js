@@ -251,16 +251,20 @@ export function removeTask(s, k, id) {
 
 /* ---------- stats ---------- */
 export function streaks(s, today) {
-  let cur = 0, best = 0, run = 0, i, r;
-  for (i = 0; i < 1000; i++) {
-    r = dayRatio(s, addD(today, -i));
-    if (r.t === 0) continue;
-    if (r.n === r.t) cur++; else if (i === 0) continue; else break;
+  // One dayRatio per day, shared by both passes: the backward pass always visits
+  // all 1000 days, so the forward pass must not recompute them.
+  const r = [];
+  for (let i = 0; i < 1000; i++) r.push(dayRatio(s, addD(today, -i)));
+  let cur = 0, best = 0, run = 0;
+  for (let i = 0; i < 1000; i++) {
+    const x = r[i];
+    if (x.t === 0) continue;
+    if (x.n === x.t) cur++; else if (i === 0) continue; else break;
   }
-  for (i = 999; i >= 0; i--) {
-    r = dayRatio(s, addD(today, -i));
-    if (r.t === 0) continue;
-    if (r.n === r.t) { run++; if (run > best) best = run; } else if (i === 0) continue; else run = 0;
+  for (let i = 999; i >= 0; i--) {
+    const x = r[i];
+    if (x.t === 0) continue;
+    if (x.n === x.t) { run++; if (run > best) best = run; } else if (i === 0) continue; else run = 0;
   }
   return { cur, best };
 }
@@ -279,15 +283,24 @@ export function activeLoad(s) {
   return { active, week, archived };
 }
 export function breakdown(s, today) {
+  // One pass over every completion, bucketed by routine id (ids are `routine:<rid>:<YYYY-MM-DD>`),
+  // instead of rescanning all completions once per routine.
+  const totals = new Map();
+  Object.keys(s.completions).forEach((k) => Object.keys(s.completions[k]).forEach((id) => {
+    if (id.length < 20 || id.charCodeAt(id.length - 11) !== 58) return; // no ':' before the trailing date
+    if (id.indexOf('routine:') !== 0) return;
+    const rid = id.slice(8, id.length - 11);
+    totals.set(rid, (totals.get(rid) || 0) + 1);
+  }));
   const rows = s.routines.filter((r) => r.archived !== true).map((r) => {
     const pf = `routine:${r.id}:`;
-    let done = 0, exp = 0, all = 0;
+    let done = 0, exp = 0;
     for (let i = 0; i < 30; i++) {
       const d = addD(today, -i), k = key(d);
       if (r.createdAt && k < r.createdAt) continue;
       if (r.days.includes(d.getDay()) && !(s.excused[k] && s.excused[k][pf + k])) { exp++; if (s.completions[k] && s.completions[k][pf + k]) done++; }
     }
-    Object.keys(s.completions).forEach((k) => Object.keys(s.completions[k]).forEach((id) => { if (id.indexOf(pf) === 0) all++; }));
+    const all = totals.get(r.id) || 0;
     return { r, done, exp, all, pct: exp ? Math.round((done / exp) * 100) : 0 };
   });
   return rows.sort((a, b) => b.done - a.done || b.all - a.all);

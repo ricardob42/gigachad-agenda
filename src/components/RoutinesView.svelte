@@ -51,21 +51,27 @@
   }
 
   /* reorder: pointer drag on the grip, or arrow keys */
-  let drag = $state(null); // {id, y0, dy, tgt}
+  let drag = $state(null); // {id, y0, dy, tgt, rects}
   function down(e, id) {
     if (e.button > 0) return;
     e.preventDefault();
-    drag = { id, y0: e.clientY, dy: 0, tgt: null };
+    // Rows do not move while a drag is in flight (only the dragged row translates),
+    // so measure the drop targets once instead of on every pointermove.
+    const rects = [];
+    listEl.querySelectorAll('[data-rid]').forEach((li) => {
+      if (li.dataset.rid === id) return;
+      const q = li.getBoundingClientRect();
+      rects.push({ id: li.dataset.rid, top: q.top, bottom: q.bottom, mid: q.top + q.height / 2 });
+    });
+    drag = { id, y0: e.clientY, dy: 0, tgt: null, rects };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   }
   function move(e) {
     if (!drag) return;
     let tgt = null;
-    listEl.querySelectorAll('[data-rid]').forEach((li) => {
-      if (li.dataset.rid === drag.id) return;
-      const q = li.getBoundingClientRect();
-      if (e.clientY >= q.top && e.clientY <= q.bottom) tgt = { id: li.dataset.rid, after: e.clientY > q.top + q.height / 2 };
-    });
+    for (const q of drag.rects) {
+      if (e.clientY >= q.top && e.clientY <= q.bottom) { tgt = { id: q.id, after: e.clientY > q.mid }; break; }
+    }
     drag.dy = e.clientY - drag.y0;
     drag.tgt = tgt;
   }

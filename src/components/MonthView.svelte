@@ -2,7 +2,7 @@
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { app, shiftMonth, thisMonth, openDay, loadStarter, goView } from '../lib/store.svelte.js';
-  import { MON, MS, DW, key, addD, dayStat, dayRatio, daySummary, clampYear, hasMeaningfulData } from '../lib/logic.js';
+  import { MON, MS, DW, key, addD, dayStat, daySummary, clampYear, hasMeaningfulData } from '../lib/logic.js';
 
   const DOW = DW.map((d) => d.slice(0, 3));
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -16,12 +16,13 @@
     // Months that fit in five weeks should not reserve a sixth empty row.
     const rows = Math.max(5, Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7));
     const days = Array.from({ length: 44 }, (_, i) => addD(start, i - 1)); // one extra day each side for streak runs
-    const full = days.map((d) => { const r = dayRatio(app.data, d); return r.t > 0 && r.n === r.t; });
+    // One dayStat per day feeds both the fraction bar and the cell itself.
+    const stats = days.map((d) => dayStat(app.data, d));
     return Array.from({ length: rows * 7 }, (_, i) => {
-      const d = days[i + 1], k = key(d), st = dayStat(app.data, d), T = st.t.length, A = st.active;
+      const d = days[i + 1], k = key(d), st = stats[i + 1], T = st.t.length, A = st.active;
       const rest = !A && st.ex > 0;
       const label = `${DW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} — ${daySummary(st)}${app.data.notes[k] ? ', has note' : ''}`;
-      return { d, k, st, T, A, rest, label, inM: d.getMonth() === m, isT: +d === +app.today, full: full[i + 1] };
+      return { d, k, st, T, A, rest, label, inM: d.getMonth() === m, isT: +d === +app.today, full: A > 0 && st.n === A };
     });
   });
   const defIdx = $derived.by(() => {
